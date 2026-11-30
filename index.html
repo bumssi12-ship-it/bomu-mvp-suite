@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0F766E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>BOMU Indie App Lab — 5종 수익형 MVP 프로토타입</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    .mobile-frame {
+      max-width: 410px !important;
+      margin: 16px auto !important;
+      border: 8px solid #1E293B;
+      border-radius: 32px;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+      min-height: 760px;
+      background: #F8FAFC;
+      overflow: hidden;
+    }
+    .mobile-frame .desktop-sidebar {
+      display: none !important;
+    }
+    .mobile-frame .mobile-bottom-nav {
+      display: flex !important;
+    }
+    .mobile-frame .app-main-content {
+      padding-bottom: 84px !important;
+    }
+    .toast-enter {
+      animation: toastSlide 0.22s ease-out forwards;
+    }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    mark.allergen-hit {
+      background-color: #FEE2E2;
+      color: #991B1B;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-teal-100 selection:text-teal-900">
+
+  <!-- Top Utility Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0">
+          <i data-lucide="layers" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">BOMU 5-in-1 MVP Lab</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnToggleMobilePreview" type="button" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 transition">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span id="mobilePreviewLabel">모바일 미리보기</span>
+        </button>
+        <button id="btnBackupJson" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 transition">
+          <i data-lucide="hard-drive-download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">백업</span>
+        </button>
+        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+          <i data-lucide="hard-drive-upload" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">복원</span>
+          <input id="inputRestoreJson" type="file" accept="application/json" class="hidden" />
+        </label>
+        <a href="./privacy.html" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:text-slate-800">정책</a>
+        <button id="btnResetDemo" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50 transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>초기화</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- App Shell -->
+  <div id="appShell" class="max-w-7xl mx-auto flex flex-col md:flex-row min-h-[calc(100vh-3.5rem)] relative">
+
+    <!-- Desktop Sidebar -->
+    <aside class="desktop-sidebar hidden md:flex md:flex-col w-64 shrink-0 bg-white border-r border-slate-200 p-4 gap-1.5">
+      <p class="px-3 py-1.5 text-xs font-semibold text-slate-400 uppercase tracking-wider">5개 수익형 MVP</p>
+      <button data-app="hamucare" type="button" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition">
+        <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0"><i data-lucide="heart-pulse" class="w-4 h-4"></i></span>
+        <span class="min-w-0">
+          <span class="block font-semibold text-slate-900 truncate">1. HamuCare</span>
+          <span class="block text-xs text-slate-500 truncate">소동물 건강·온습도</span>
+        </span>
+      </button>
+      <button data-app="margin" type="button" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition">
+        <span class="w-8 h-8 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center shrink-0"><i data-lucide="calculator" class="w-4 h-4"></i></span>
+        <span class="min-w-0">
+          <span class="block font-semibold text-slate-900 truncate">2. MarginCalc JP</span>
+          <span class="block text-xs text-slate-500 truncate">구매대행 마진·관부가세</span>
+        </span>
+      </button>
+      <button data-app="allergen" type="button" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition">
+        <span class="w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center shrink-0"><i data-lucide="scan-line" class="w-4 h-4"></i></span>
+        <span class="min-w-0">
+          <span class="block font-semibold text-slate-900 truncate">3. SafeBite JP</span>
+          <span class="block text-xs text-slate-500 truncate">일본 성분표 알레르기</span>
+        </span>
+      </button>
+      <button data-app="taxsnap" type="button" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition">
+        <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0"><i data-lucide="receipt" class="w-4 h-4"></i></span>
+        <span class="min-w-0">
+          <span class="block font-semibold text-slate-900 truncate">4. TaxSnap JP</span>
+          <span class="block text-xs text-slate-500 truncate">의료비 공제·확정신고</span>
+        </span>
+      </button>
+      <button data-app="passloop" type="button" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition">
+        <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0"><i data-lucide="graduation-cap" class="w-4 h-4"></i></span>
+        <span class="min-w-0">
+          <span class="block font-semibold text-slate-900 truncate">5. PassLoop</span>
+          <span class="block text-xs text-slate-500 truncate">JLPT·자격증 간격반복</span>
+        </span>
+      </button>
+
+      <div class="mt-auto pt-4 border-t border-slate-100 px-2">
+        <div class="rounded-xl bg-slate-50 p-3 text-xs text-slate-600 leading-relaxed">
+          <p class="font-semibold text-slate-800 mb-1">로컬 자동 저장</p>
+          <p>모든 입력값은 브라우저에 자동 저장되며 CSV로 바로 내보낼 수 있습니다.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="app-main-content flex-1 p-4 sm:p-6 pb-24 md:pb-8 min-w-0">
+
+      <!-- ========================================================= -->
+      <!-- APP 1: HAMUCARE (소동물 전용 건강·온습도·병원 기록 앱)      -->
+      <!-- ========================================================= -->
+      <section id="view-hamucare" class="app-view space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">MVP 1 · 소동물 헬스케어</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">HamuCare — 햄스터·소동물 케어 로그</h2>
+          </div>
+          <button id="btnExportHamu" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV 내보내기
+          </button>
+        </div>
+
+        <!-- Environment Alert Banner -->
+        <div id="hamuAlertBox" class="rounded-2xl p-4 border flex items-start gap-3"></div>
+
+        <!-- KPI Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <p class="text-xs text-slate-500">최근 체중</p>
+            <p id="hamuKpiWeight" class="text-2xl font-bold text-slate-900 mt-1">-- g</p>
+            <p id="hamuKpiWeightDiff" class="text-xs text-slate-500 mt-0.5">전일 대비 --</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <p class="text-xs text-slate-500">케이지 온도</p>
+            <p id="hamuKpiTemp" class="text-2xl font-bold text-slate-900 mt-1">-- °C</p>
+            <p class="text-xs text-slate-500 mt-0.5">적정 20~26°C</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <p class="text-xs text-slate-500">케이지 습도</p>
+            <p id="hamuKpiHum" class="text-2xl font-bold text-slate-900 mt-1">-- %</p>
+            <p class="text-xs text-slate-500 mt-0.5">적정 40~60%</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <p class="text-xs text-slate-500">누적 병원비</p>
+            <p id="hamuKpiVet" class="text-2xl font-bold text-slate-900 mt-1">¥0</p>
+            <p class="text-xs text-slate-500 mt-0.5">기록 건수 기준</p>
+          </div>
+        </div>
+
+        <!-- Input Form + Chart -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <form id="hamuForm" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 space-y-3.5">
+            <h3 class="text-sm font-bold text-slate-900">오늘의 상태 기록</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="hamuDate">날짜</label>
+                <input id="hamuDate" type="date" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="hamuWeight">체중 (g)</label>
+                <input id="hamuWeight" type="number" step="0.1" min="5" max="1000" placeholder="42.5" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="hamuTemp">온도 (°C)</label>
+                <input id="hamuTemp" type="number" step="0.1" min="0" max="45" placeholder="23.5" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="hamuHum">습도 (%)</label>
+                <input id="hamuHum" type="number" step="1" min="10" max="99" placeholder="50" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="hamuVetCost">병원/약값 (엔)</label>
+                <input id="hamuVetCost" type="number" step="100" min="0" value="0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="hamuMood">활동·식욕</label>
+                <select id="hamuMood" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                  <option value="좋음">활발 · 식욕 좋음</option>
+                  <option value="보통">보통</option>
+                  <option value="주의">기력 저하 · 관찰 필요</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="hamuNote">메모 (배변·투약·특이사항)</label>
+              <input id="hamuNote" type="text" placeholder="예: 옥수수 간식 급여, 쳇바퀴 정상" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold transition">기록 저장하기</button>
+          </form>
+
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 flex flex-col">
+            <h3 class="text-sm font-bold text-slate-900 mb-3">체중 · 케이지 온도 추이</h3>
+            <div class="relative h-56 w-full">
+              <canvas id="hamuChart"></canvas>
+            </div>
+            <div class="mt-4 pt-4 border-t border-slate-100">
+              <h4 class="text-xs font-semibold text-slate-500 mb-2">최근 기록</h4>
+              <div id="hamuLogList" class="space-y-2 max-h-48 overflow-y-auto"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- APP 2: MARGINCALC JP (한·일 구매대행 마진·관부가세 정산기)   -->
+      <!-- ========================================================= -->
+      <section id="view-margin" class="app-view hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full">MVP 2 · 셀러 비즈니스 도구</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">MarginCalc JP — 한·일 구매대행 실마진 정산기</h2>
+          </div>
+          <button id="btnExportMargin" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> 시나리오 CSV
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Inputs -->
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">SKU 원가 · 비용 입력</h3>
+              <button id="btnSaveSku" type="button" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition">SKU 리스트에 저장</button>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="mgName">상품명</label>
+              <input id="mgName" type="text" value="도쿄 한정 드립커피 세트" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="mgBuyJpy">일본 매입가 (JPY)</label>
+                <input id="mgBuyJpy" type="number" min="0" value="3200" class="mg-input w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="mgJpShip">일본 내 배송비 (JPY)</label>
+                <input id="mgJpShip" type="number" min="0" value="550" class="mg-input w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="mgRate">적용 환율 (100엔당 원)</label>
+                <input id="mgRate" type="number" step="1" min="500" max="2000" value="930" class="mg-input w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="mgIntlShip">국제배송+배대지 (KRW)</label>
+                <input id="mgIntlShip" type="number" min="0" step="500" value="11000" class="mg-input w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="mgSellKrw">한국 판매가 (KRW)</label>
+                <input id="mgSellKrw" type="number" min="0" step="1000" value="68000" class="mg-input w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="mgPlatform">판매 플랫폼 수수료 (%)</label>
+                <select id="mgPlatform" class="mg-input w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                  <option value="5.5">스마트스토어 (~5.5%)</option>
+                  <option value="10.8">쿠팡 (~10.8%)</option>
+                  <option value="12.0">11번가/지마켓 (~12.0%)</option>
+                  <option value="20.0">크몽 (~20.0%)</option>
+                  <option value="10.0">Note/일본 플랫폼 (~10.0%)</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="mgCustoms">관부가세율 (% · 면세 초과 시)</label>
+                <input id="mgCustoms" type="number" step="0.5" min="0" max="50" value="0" class="mg-input w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="mgReturn">반품·파손 충당률 (%)</label>
+                <input id="mgReturn" type="number" step="0.5" min="0" max="30" value="3" class="mg-input w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Calculation Output -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="bg-slate-900 text-white rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <p class="text-xs text-slate-300">예상 순이익 (1건당)</p>
+                <span id="mgBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-teal-500/20 text-teal-300">양호</span>
+              </div>
+              <p id="mgNetProfit" class="text-3xl font-bold mt-1">0원</p>
+              <div class="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-700 text-xs">
+                <div>
+                  <p class="text-slate-400">순마진율</p>
+                  <p id="mgMarginPct" class="text-base font-bold text-white mt-0.5">0%</p>
+                </div>
+                <div>
+                  <p class="text-slate-400">총 원가·비용</p>
+                  <p id="mgTotalCost" class="text-base font-bold text-white mt-0.5">0원</p>
+                </div>
+                <div>
+                  <p class="text-slate-400">손익분기 판매가</p>
+                  <p id="mgBreakeven" class="text-base font-bold text-amber-300 mt-0.5">0원</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <h3 class="text-sm font-bold text-slate-900 mb-3">비용 항목별 상세 분해</h3>
+              <div id="mgBreakdown" class="space-y-2 text-sm"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Saved SKU Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">저장된 후보 SKU 비교표</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2 pr-3 font-semibold">상품명</th>
+                  <th class="py-2 pr-3 font-semibold">매입(JPY)</th>
+                  <th class="py-2 pr-3 font-semibold">판매가(KRW)</th>
+                  <th class="py-2 pr-3 font-semibold">순이익</th>
+                  <th class="py-2 pr-3 font-semibold">마진율</th>
+                  <th class="py-2 font-semibold text-right">관리</th>
+                </tr>
+              </thead>
+              <tbody id="mgSkuTable" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- APP 3: SAFEBITE JP (일본 편의점·마트 알레르기 성분 스캐너)   -->
+      <!-- ========================================================= -->
+      <section id="view-allergen" class="app-view hidden space-y-5">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-full">MVP 3 · 단일 목적 AI 유틸리티</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">SafeBite JP — 일본 성분표 다중 알레르기 스캐너</h2>
+        </div>
+
+        <!-- Profile Selection -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-sm font-bold text-slate-900">1. 내 회피 성분 프로필 선택 (복수 선택)</h3>
+            <span id="alSelectedCount" class="text-xs font-medium text-rose-600">0개 선택됨</span>
+          </div>
+          <div id="alChipContainer" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Scanner Input + Result -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-3.5">
+            <h3 class="text-sm font-bold text-slate-900">2. 일본어 원재료명 입력 또는 샘플 테스트</h3>
+            <div class="flex flex-wrap gap-2" id="alPresets"></div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="alTextInput">원재료(原材料名) 텍스트</label>
+              <textarea id="alTextInput" rows="5" placeholder="일본 상품 뒷면의 原材料名 텍스트를 붙여넣거나 위 샘플을 눌러보세요." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
+            </div>
+            <div class="flex items-center justify-between gap-3 pt-1">
+              <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                <span>사진 미리보기 첨부</span>
+                <input id="alPhotoInput" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button id="btnScanAllergen" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition">성분 즉시 판별</button>
+            </div>
+            <div id="alPhotoPreviewWrap" class="hidden pt-2">
+              <img id="alPhotoPreview" alt="첨부된 성분표 사진" class="max-h-40 rounded-xl border border-slate-200 max-w-full h-auto" />
+              <p class="text-xs text-slate-500 mt-1">브라우저 오프라인 프로토타입에서는 사진 미리보기만 제공되며, 실제 앱 출시 시 온디바이스 OCR과 연결됩니다.</p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-4">
+              <div id="alVerdictCard" class="rounded-2xl p-4 border"></div>
+              <div>
+                <h4 class="text-xs font-semibold text-slate-500 mb-2">원문 성분 하이라이트 분석</h4>
+                <div id="alHighlightBox" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm leading-relaxed text-slate-800 break-words"></div>
+              </div>
+              <div id="alMatchedList" class="space-y-1.5"></div>
+            </div>
+            <p class="text-xs text-slate-500 border-t border-slate-100 pt-3">주의: 보조 판별 도구이며 제조 라인 혼입(コンタミネーション) 여부는 반드시 제품 패키지의 주의 문구를 최종 확인하세요.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- APP 4: TAXSNAP JP (일본 확정신고·의료비 공제 영수증 분류기)  -->
+      <!-- ========================================================= -->
+      <section id="view-taxsnap" class="app-view hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">MVP 4 · 일본 절세·파이낸스</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">TaxSnap JP — 의료비 공제 · 확정신고 영수증 정리기</h2>
+          </div>
+          <button id="btnExportTax" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> 확정신고 CSV
+          </button>
+        </div>
+
+        <!-- Medical Deduction Meter -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">일본 의료비 공제(医療費控除) 기준선 시뮬레이터</h3>
+              <p class="text-xs text-slate-500">연간 의료비 100,000엔 초과분부터 공제 대상(총소득 200만엔 이상 기준)</p>
+            </div>
+            <p id="taxMedStatus" class="text-sm font-bold text-indigo-700">¥0 / ¥100,000</p>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+            <div id="taxMedBar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <p id="taxMedHint" class="text-xs text-slate-600 mt-2"></p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <form id="taxForm" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 space-y-3.5">
+            <h3 class="text-sm font-bold text-slate-900">영수증 항목 등록</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="taxDate">결제일</label>
+                <input id="taxDate" type="date" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="taxAmount">금액 (JPY)</label>
+                <input id="taxAmount" type="number" min="1" step="1" placeholder="4500" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="taxVendor">병원·약국·지출처명</label>
+              <input id="taxVendor" type="text" placeholder="예: 調布皮膚科クリニック / 마츠모토키요시" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="taxCat">공제·경비 카테고리</label>
+              <select id="taxCat" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="의료비">의료비 (医療費控除)</option>
+                <option value="고향납세">고향납세 (ふるさと納税)</option>
+                <option value="사업경비">부업·사업 경비 (経費)</option>
+                <option value="통원교통비">통원 교통비 (通院交通費)</option>
+              </select>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">영수증 추가</button>
+          </form>
+
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-slate-900">카테고리별 지출 비중</h3>
+              <span id="taxTotalSum" class="text-sm font-bold text-slate-900">총 ¥0</span>
+            </div>
+            <div class="relative h-52 w-full">
+              <canvas id="taxChart"></canvas>
+            </div>
+            <div id="taxList" class="mt-4 pt-4 border-t border-slate-100 space-y-2 max-h-48 overflow-y-auto"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- APP 5: PASSLOOP (JLPT·관리직 자격증 초단기 간격반복 학습기)  -->
+      <!-- ========================================================= -->
+      <section id="view-passloop" class="app-view hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">MVP 5 · 시험 합격 간격반복</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">PassLoop — JLPT · 일본 비즈니스 · 관리직 약점 반복</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="plExamDate" class="text-xs font-medium text-slate-600">시험일</label>
+            <input id="plExamDate" type="date" value="2027-07-04" class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-800 bg-white" />
+            <span id="plDdayBadge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">D-0</span>
+          </div>
+        </div>
+
+        <!-- Deck Selector & Progress -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 p-4">
+          <div id="plDeckTabs" class="flex flex-wrap gap-2"></div>
+          <div class="text-xs font-medium text-slate-600">
+            오늘 복습 완료: <strong id="plReviewedToday" class="text-emerald-700">0</strong>건 · 마스터: <strong id="plMasteredCount" class="text-slate-900">0</strong>장
+          </div>
+        </div>
+
+        <!-- Flashcard Stage -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between min-h-[320px]">
+            <div>
+              <div class="flex items-center justify-between text-xs text-slate-500 mb-4">
+                <span id="plCardMeta">카드 1 / 1</span>
+                <span id="plCardLevel" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold">복습 대기</span>
+              </div>
+              <div class="py-6 text-center space-y-3">
+                <p id="plCardFront" class="text-2xl sm:text-3xl font-bold text-slate-900 break-words"></p>
+                <p id="plCardHint" class="text-sm text-slate-500"></p>
+              </div>
+              <div id="plAnswerBox" class="hidden mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-center space-y-1.5">
+                <p id="plCardBack" class="text-lg font-bold text-emerald-900"></p>
+                <p id="plCardExample" class="text-xs sm:text-sm text-emerald-800"></p>
+              </div>
+            </div>
+
+            <div class="pt-5 mt-4 border-t border-slate-100">
+              <button id="btnShowAnswer" type="button" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">정답 확인하기</button>
+              <div id="plGradeRow" class="hidden grid grid-cols-3 gap-2.5">
+                <button data-grade="again" type="button" class="pl-grade-btn py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-semibold">다시 (즉시)</button>
+                <button data-grade="good" type="button" class="pl-grade-btn py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold">보통 (+1일)</button>
+                <button data-grade="easy" type="button" class="pl-grade-btn py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold">완벽 (+4일)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Add Custom Card -->
+          <form id="plAddForm" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">나만의 약점 카드 추가</h3>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="plNewDeck">덱 선택</label>
+              <select id="plNewDeck" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white">
+                <option value="jlpt">JLPT N1 핵심</option>
+                <option value="biz">일본 비즈니스 경어</option>
+                <option value="mgmt">관리직 승급·실무</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="plNewFront">앞면 (문제·표현)</label>
+              <input id="plNewFront" type="text" required placeholder="예: 齟齬（そご）" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="plNewBack">뒷면 (뜻·핵심 답안)</label>
+              <input id="plNewBack" type="text" required placeholder="예: 어긋남, 불일치" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="plNewEx">예문·해설</label>
+              <input id="plNewEx" type="text" placeholder="예: 認識に齟齬が生じないよう確認します。" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">카드 추가하기</button>
+          </form>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 px-2 py-1.5 flex justify-around items-center">
+      <button data-app="hamucare" type="button" class="mob-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500">
+        <i data-lucide="heart-pulse" class="w-4 h-4"></i><span>소동물</span>
+      </button>
+      <button data-app="margin" type="button" class="mob-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500">
+        <i data-lucide="calculator" class="w-4 h-4"></i><span>마진</span>
+      </button>
+      <button data-app="allergen" type="button" class="mob-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500">
+        <i data-lucide="scan-line" class="w-4 h-4"></i><span>성분</span>
+      </button>
+      <button data-app="taxsnap" type="button" class="mob-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500">
+        <i data-lucide="receipt" class="w-4 h-4"></i><span>절세</span>
+      </button>
+      <button data-app="passloop" type="button" class="mob-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500">
+        <i data-lucide="graduation-cap" class="w-4 h-4"></i><span>시험</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastRoot" class="fixed bottom-20 md:bottom-6 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'bomu_mvp_suite_v1';
+
+      function getDefaultState() {
+        return {
+          activeApp: 'hamucare',
+          hamuLogs: [
+            { id: 'h1', date: '2026-11-27', weight: 41.8, temp: 23.2, hum: 48, vetCost: 0, mood: '좋음', note: '사료 완식, 쳇바퀴 활발' },
+            { id: 'h2', date: '2026-11-28', weight: 42.1, temp: 22.8, hum: 46, vetCost: 0, mood: '좋음', note: '옥수수 간식 소량 급여' },
+            { id: 'h3', date: '2026-11-29', weight: 42.3, temp: 19.2, hum: 38, vetCost: 0, mood: '보통', note: '새벽 기온 하강으로 보온매트 가동' },
+            { id: 'h4', date: '2026-11-30', weight: 42.5, temp: 23.6, hum: 51, vetCost: 2200, mood: '좋음', note: '정기 발톱·건강 체크 완료' }
+          ],
+          marginSkus: [
+            { id: 'm1', name: '도쿄 한정 드립커피 세트', buyJpy: 3200, jpShip: 550, rate: 930, intlShip: 11000, sellKrw: 68000, feePct: 5.5, customsPct: 0, returnPct: 3 },
+            { id: 'm2', name: '일본 약국 비타민 리필 2팩', buyJpy: 4800, jpShip: 0, rate: 930, intlShip: 9500, sellKrw: 79000, feePct: 10.8, customsPct: 0, returnPct: 3 }
+          ],
+          selectedAllergens: ['egg', 'milk', 'peanut', 'pork'],
+          allergenText: '原材料名：鶏肉（タイ産）、小麦粉、植物油脂、でん粉、食塩、砂糖、卵白粉、脱脂粉乳、しょうゆ（大豆・小麦を含む）、香辛料、ポークエキス／加工デンプン、調味料（アミノ酸等）',
+          taxItems: [
+            { id: 't1', date: '2026-03-14', vendor: '調布皮膚科クリニック', amount: 18500, cat: '의료비' },
+            { id: 't2', date: '2026-06-22', vendor: '世田谷デンタルクリニック', amount: 42000, cat: '의료비' },
+            { id: 't3', date: '2026-09-10', vendor: 'ふるさとチョイス (홋카이도)', amount: 30000, cat: '고향납세' },
+            { id: 't4', date: '2026-10-18', vendor: 'Amazon.co.jp (개발 서적·장비)', amount: 14800, cat: '사업경비' },
+            { id: 't5', date: '2026-11-12', vendor: '京王線 통원 교통비', amount: 3400, cat: '통원교통비' }
+          ],
+          passDeck: 'jlpt',
+          passExamDate: '2027-07-04',
+          passReviewedToday: 0,
+          passCards: [
+            { id: 'c1', deck: 'jlpt', front: '齟齬（そご）', hint: '비즈니스·계약 문맥에서 자주 출제', back: '어긋남, 불일치', example: '認識に齟齬が生じないよう書面で確認します。', interval: 0, mastered: false },
+            { id: 'c2', deck: 'jlpt', front: '〜を余儀なくされる', hint: 'JLPT N1 필수 문법', back: '어쩔 수 없이 ~하게 되다', example: '仕様変更によりリリースの延期を余儀なくされた。', interval: 0, mastered: false },
+            { id: 'c3', deck: 'jlpt', front: '払拭（ふっしょく）', hint: '우려·불안을 없앨 때 사용', back: '말끔히 씻어냄, 불식', example: 'セキュリティへの懸念を払拭する対策を講じた。', interval: 0, mastered: false },
+            { id: 'c4', deck: 'biz', front: 'ご査収のほどよろしくお願いいたします', hint: '첨부파일·청구서 발송 메일', back: '확인(검수)하여 수령해 주시기 바랍니다', example: '見積書を添付いたしましたので、ご査収のほどよろしくお願いいたします。', interval: 0, mastered: false },
+            { id: 'c5', deck: 'biz', front: '差し支えなければ', hint: '정중한 조건·요청 표현', back: '괜찮으시다면, 지장이 없으시다면', example: '差し支えなければ、今週木曜の午後にお時間をいただけますでしょうか。', interval: 0, mastered: false },
+            { id: 'c6', deck: 'mgmt', front: 'KPI와 KGI의 차이', hint: '관리직 승급 면접·기획 핵심', back: 'KGI는 최종 목표 지표, KPI는 그 달성을 추적하는 중간 과정 지표', example: 'KGI: 월 순이익 10만엔 / KPI: 주간 유료 전환율 8% 이상', interval: 0, mastered: false },
+            { id: 'c7', deck: 'mgmt', front: 'PDCA vs OODA 루프', hint: '불확실성이 높은 신사업 의사결정', back: 'PDCA는 계획 중심 반복 개선, OODA는 관찰-판단-결정-실행의 고속 대응', example: '초기 MVP 검증에서는 OODA로 시장 반응에 즉시 피벗한다.', interval: 0, mastered: false }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getDefaultState();
+          const parsed = JSON.parse(raw);
+          return Object.assign(getDefaultState(), parsed);
+        } catch (e) {
+          return getDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let hamuChartInstance = null;
+      let taxChartInstance = null;
+      let currentCardIdx = 0;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage quota / sandbox restrictions
+        }
+      }
+
+      function showToast(msg) {
+        const root = document.getElementById('toastRoot');
+        const el = document.createElement('div');
+        el.className = 'toast-enter pointer-events-auto bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg';
+        el.textContent = msg;
+        root.appendChild(el);
+        setTimeout(() => {
+          el.remove();
+        }, 2600);
+      }
+
+      function downloadCsv(filename, rows) {
+        const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(filename + ' 다운로드를 시작했습니다.');
+      }
+
+      // =========================================================
+      // NAVIGATION & VIEW SWITCHING
+      // =========================================================
+      function switchApp(appId) {
+        state.activeApp = appId;
+        saveState();
+        document.querySelectorAll('.app-view').forEach(sec => {
+          sec.classList.toggle('hidden', sec.id !== 'view-' + appId);
+        });
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.dataset.app === appId;
+          btn.classList.toggle('bg-slate-100', active);
+          btn.classList.toggle('ring-1', active);
+          btn.classList.toggle('ring-slate-200', active);
+        });
+        document.querySelectorAll('.mob-btn').forEach(btn => {
+          const active = btn.dataset.app === appId;
+          btn.classList.toggle('text-teal-700', active);
+          btn.classList.toggle('font-bold', active);
+          btn.classList.toggle('text-slate-500', !active);
+        });
+        if (appId === 'hamucare') renderHamu();
+        if (appId === 'margin') renderMargin();
+        if (appId === 'allergen') renderAllergen();
+        if (appId === 'taxsnap') renderTax();
+        if (appId === 'passloop') renderPassLoop();
+      }
+
+      document.querySelectorAll('.nav-btn, .mob-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchApp(btn.dataset.app));
+      });
+
+      // Mobile Preview Toggle on Desktop
+      document.getElementById('btnToggleMobilePreview').addEventListener('click', () => {
+        const shell = document.getElementById('appShell');
+        const isMobile = shell.classList.toggle('mobile-frame');
+        document.getElementById('mobilePreviewLabel').textContent = isMobile ? 'PC 화면으로 복귀' : '모바일 미리보기';
+        setTimeout(() => {
+          if (hamuChartInstance) hamuChartInstance.resize();
+          if (taxChartInstance) taxChartInstance.resize();
+        }, 120);
+      });
+
+      document.getElementById('btnResetDemo').addEventListener('click', () => {
+        state = getDefaultState();
+        saveState();
+        currentCardIdx = 0;
+        switchApp(state.activeApp);
+        showToast('5개 앱 샘플 데이터를 초기 상태로 복원했습니다.');
+      });
+
+      // =========================================================
+      // APP 1: HAMUCARE
+      // =========================================================
+      function renderHamu() {
+        const logs = [...state.hamuLogs].sort((a, b) => a.date.localeCompare(b.date));
+        const latest = logs[logs.length - 1];
+        const prev = logs.length > 1 ? logs[logs.length - 2] : null;
+        const totalVet = logs.reduce((acc, l) => acc + (Number(l.vetCost) || 0), 0);
+
+        document.getElementById('hamuKpiWeight').textContent = latest ? latest.weight.toFixed(1) + ' g' : '-- g';
+        if (latest && prev) {
+          const diff = latest.weight - prev.weight;
+          const sign = diff > 0 ? '+' : '';
+          document.getElementById('hamuKpiWeightDiff').textContent = '직전 대비 ' + sign + diff.toFixed(1) + ' g';
+        } else {
+          document.getElementById('hamuKpiWeightDiff').textContent = '기준 기록';
+        }
+        document.getElementById('hamuKpiTemp').textContent = latest ? latest.temp.toFixed(1) + ' °C' : '-- °C';
+        document.getElementById('hamuKpiHum').textContent = latest ? latest.hum + ' %' : '-- %';
+        document.getElementById('hamuKpiVet').textContent = '¥' + totalVet.toLocaleString();
+
+        // Alert Box
+        const alertBox = document.getElementById('hamuAlertBox');
+        if (!latest) {
+          alertBox.className = 'rounded-2xl p-4 border border-slate-200 bg-white text-sm text-slate-600';
+          alertBox.textContent = '첫 건강 기록을 입력해 보세요.';
+        } else {
+          const tempWarn = latest.temp < 20 || latest.temp > 26;
+          const humWarn = latest.hum < 40 || latest.hum > 60;
+          const weightDrop = prev && (latest.weight - prev.weight) <= -3;
+          if (tempWarn || humWarn || weightDrop || latest.mood === '주의') {
+            const reasons = [];
+            if (tempWarn) reasons.push('온도(' + latest.temp + '°C)가 적정 범위(20~26°C)를 벗어났습니다');
+            if (humWarn) reasons.push('습도(' + latest.hum + '%)가 적정 범위(40~60%) 밖입니다');
+            if (weightDrop) reasons.push('체중이 직전 대비 3g 이상 급감했습니다');
+            if (latest.mood === '주의') reasons.push('활동·식욕 주의 상태입니다');
+            alertBox.className = 'rounded-2xl p-4 border border-rose-200 bg-rose-50 text-rose-900 text-sm';
+            alertBox.innerHTML = '<div><p class="font-bold">환경·건강 주의 알림</p><p class="text-xs sm:text-sm mt-0.5">' + reasons.join(' · ') + '</p></div>';
+          } else {
+            alertBox.className = 'rounded-2xl p-4 border border-emerald-200 bg-emerald-50 text-emerald-900 text-sm';
+            alertBox.innerHTML = '<div><p class="font-bold">케이지 환경·컨디션 정상 (' + latest.date + ')</p><p class="text-xs sm:text-sm mt-0.5">온도 ' + latest.temp + '°C · 습도 ' + latest.hum + '% · 체중 ' + latest.weight + 'g으로 안정 범위입니다.</p></div>';
+          }
+        }
+
+        // Log List
+        const listEl = document.getElementById('hamuLogList');
+        listEl.innerHTML = '';
+        [...logs].reverse().forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 text-xs';
+          row.innerHTML =
+            '<div class="min-w-0">' +
+              '<p class="font-semibold text-slate-900">' + item.date + ' · ' + item.weight + 'g · ' + item.temp + '°C / ' + item.hum + '%</p>' +
+              '<p class="text-slate-500 truncate">' + (item.note || '메모 없음') + (item.vetCost > 0 ? ' (병원비 ¥' + item.vetCost.toLocaleString() + ')' : '') + '</p>' +
+            '</div>' +
+            '<button data-del-hamu="' + item.id + '" type="button" class="shrink-0 text-slate-400 hover:text-rose-600 px-1.5 py-1">삭제</button>';
+          listEl.appendChild(row);
+        });
+
+        listEl.querySelectorAll('[data-del-hamu]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.hamuLogs = state.hamuLogs.filter(x => x.id !== btn.dataset.delHamu);
+            saveState();
+            renderHamu();
+            showToast('기록을 삭제했습니다.');
+          });
+        });
+
+        // Chart
+        const ctx = document.getElementById('hamuChart').getContext('2d');
+        if (hamuChartInstance) hamuChartInstance.destroy();
+        hamuChartInstance = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: logs.map(l => l.date.slice(5)),
+            datasets: [
+              { label: '체중 (g)', data: logs.map(l => l.weight), borderColor: '#D97706', backgroundColor: 'rgba(217,119,6,0.12)', yAxisID: 'y', tension: 0.3, fill: true },
+              { label: '온도 (°C)', data: logs.map(l => l.temp), borderColor: '#0F766E', borderDash: [5, 4], yAxisID: 'y1', tension: 0.3 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            scales: {
+              y: { type: 'linear', position: 'left', title: { display: true, text: '체중(g)' } },
+              y1: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: '온도(°C)' } }
+            }
+          }
+        });
+      }
+
+      document.getElementById('hamuDate').value = '2026-12-01';
+      document.getElementById('hamuForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const entry = {
+          id: 'h_' + Date.now(),
+          date: document.getElementById('hamuDate').value,
+          weight: parseFloat(document.getElementById('hamuWeight').value) || 0,
+          temp: parseFloat(document.getElementById('hamuTemp').value) || 0,
+          hum: parseInt(document.getElementById('hamuHum').value, 10) || 0,
+          vetCost: parseInt(document.getElementById('hamuVetCost').value, 10) || 0,
+          mood: document.getElementById('hamuMood').value,
+          note: document.getElementById('hamuNote').value.trim()
+        };
+        state.hamuLogs.push(entry);
+        saveState();
+        document.getElementById('hamuNote').value = '';
+        renderHamu();
+        showToast('HamuCare 기록을 저장했습니다.');
+      });
+
+      document.getElementById('btnExportHamu').addEventListener('click', () => {
+        const rows = [['날짜', '체중(g)', '온도(°C)', '습도(%)', '병원비(JPY)', '컨디션', '메모']];
+        state.hamuLogs.forEach(l => rows.push([l.date, l.weight, l.temp, l.hum, l.vetCost, l.mood, l.note]));
+        downloadCsv('hamucare_logs.csv', rows);
+      });
+
+      // =========================================================
+      // APP 2: MARGINCALC JP
+      // =========================================================
+      function calcMarginMetrics(sku) {
+        const ratePerYen = (Number(sku.rate) || 0) / 100;
+        const buyKrw = Math.round((Number(sku.buyJpy) || 0) * ratePerYen);
+        const jpShipKrw = Math.round((Number(sku.jpShip) || 0) * ratePerYen);
+        const intlShipKrw = Number(sku.intlShip) || 0;
+        const sellKrw = Number(sku.sellKrw) || 0;
+        const feeKrw = Math.round(sellKrw * ((Number(sku.feePct) || 0) / 100));
+        const customsKrw = Math.round((buyKrw + jpShipKrw) * ((Number(sku.customsPct) || 0) / 100));
+        const returnKrw = Math.round(sellKrw * ((Number(sku.returnPct) || 0) / 100));
+        const totalCost = buyKrw + jpShipKrw + intlShipKrw + feeKrw + customsKrw + returnKrw;
+        const netProfit = sellKrw - totalCost;
+        const marginPct = sellKrw > 0 ? (netProfit / sellKrw) * 100 : 0;
+        const variableRate = ((Number(sku.feePct) || 0) + (Number(sku.returnPct) || 0)) / 100;
+        const fixedCost = buyKrw + jpShipKrw + intlShipKrw + customsKrw;
+        const breakeven = variableRate < 1 ? Math.ceil(fixedCost / (1 - variableRate)) : 0;
+        return { buyKrw, jpShipKrw, intlShipKrw, feeKrw, customsKrw, returnKrw, totalCost, netProfit, marginPct, breakeven };
+      }
+
+      function readCurrentMarginForm() {
+        return {
+          name: document.getElementById('mgName').value.trim() || '이름 없는 SKU',
+          buyJpy: parseFloat(document.getElementById('mgBuyJpy').value) || 0,
+          jpShip: parseFloat(document.getElementById('mgJpShip').value) || 0,
+          rate: parseFloat(document.getElementById('mgRate').value) || 930,
+          intlShip: parseFloat(document.getElementById('mgIntlShip').value) || 0,
+          sellKrw: parseFloat(document.getElementById('mgSellKrw').value) || 0,
+          feePct: parseFloat(document.getElementById('mgPlatform').value) || 0,
+          customsPct: parseFloat(document.getElementById('mgCustoms').value) || 0,
+          returnPct: parseFloat(document.getElementById('mgReturn').value) || 0
+        };
+      }
+
+      function renderMargin() {
+        const cur = readCurrentMarginForm();
+        const m = calcMarginMetrics(cur);
+        document.getElementById('mgNetProfit').textContent = m.netProfit.toLocaleString() + '원';
+        document.getElementById('mgMarginPct').textContent = m.marginPct.toFixed(1) + '%';
+        document.getElementById('mgTotalCost').textContent = m.totalCost.toLocaleString() + '원';
+        document.getElementById('mgBreakeven').textContent = m.breakeven.toLocaleString() + '원';
+
+        const badge = document.getElementById('mgBadge');
+        if (m.marginPct >= 20) {
+          badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-teal-500/20 text-teal-300';
+          badge.textContent = '우수 (20%+)';
+        } else if (m.marginPct >= 10) {
+          badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300';
+          badge.textContent = '보통 (10~20%)';
+        } else {
+          badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300';
+          badge.textContent = '위험 (10% 미만)';
+        }
+
+        const bd = document.getElementById('mgBreakdown');
+        const rows = [
+          ['일본 매입 원가', m.buyKrw],
+          ['일본 내 배송비', m.jpShipKrw],
+          ['국제배송 + 배대지', m.intlShipKrw],
+          ['플랫폼 수수료 (' + cur.feePct + '%)', m.feeKrw],
+          ['관부가세 (' + cur.customsPct + '%)', m.customsKrw],
+          ['반품·파손 충당금 (' + cur.returnPct + '%)', m.returnKrw]
+        ];
+        bd.innerHTML = rows.map(([label, val]) =>
+          '<div class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0">' +
+            '<span class="text-slate-600">' + label + '</span>' +
+            '<span class="font-semibold text-slate-900">' + val.toLocaleString() + '원</span>' +
+          '</div>'
+        ).join('');
+
+        // SKU Table
+        const tbody = document.getElementById('mgSkuTable');
+        tbody.innerHTML = '';
+        state.marginSkus.forEach(sku => {
+          const sm = calcMarginMetrics(sku);
+          const tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td class="py-2.5 pr-3 font-medium text-slate-900">' + sku.name + '</td>' +
+            '<td class="py-2.5 pr-3 text-slate-600 whitespace-nowrap">¥' + sku.buyJpy.toLocaleString() + '</td>' +
+            '<td class="py-2.5 pr-3 text-slate-600 whitespace-nowrap">' + sku.sellKrw.toLocaleString() + '원</td>' +
+            '<td class="py-2.5 pr-3 font-bold whitespace-nowrap ' + (sm.netProfit >= 0 ? 'text-teal-700' : 'text-rose-600') + '">' + sm.netProfit.toLocaleString() + '원</td>' +
+            '<td class="py-2.5 pr-3 whitespace-nowrap">' + sm.marginPct.toFixed(1) + '%</td>' +
+            '<td class="py-2.5 text-right whitespace-nowrap"><button data-del-sku="' + sku.id + '" type="button" class="text-xs text-slate-400 hover:text-rose-600">삭제</button></td>';
+          tbody.appendChild(tr);
+        });
+        tbody.querySelectorAll('[data-del-sku]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.marginSkus = state.marginSkus.filter(x => x.id !== btn.dataset.delSku);
+            saveState();
+            renderMargin();
+            showToast('SKU 항목을 삭제했습니다.');
+          });
+        });
+      }
+
+      document.querySelectorAll('.mg-input').forEach(el => {
+        el.addEventListener('input', renderMargin);
+        el.addEventListener('change', renderMargin);
+      });
+
+      document.getElementById('btnSaveSku').addEventListener('click', () => {
+        const cur = readCurrentMarginForm();
+        cur.id = 'm_' + Date.now();
+        state.marginSkus.unshift(cur);
+        saveState();
+        renderMargin();
+        showToast('"' + cur.name + '" SKU를 비교표에 저장했습니다.');
+      });
+
+      document.getElementById('btnExportMargin').addEventListener('click', () => {
+        const rows = [['상품명', '매입가(JPY)', '판매가(KRW)', '총비용(KRW)', '순이익(KRW)', '마진율(%)', '손익분기(KRW)']];
+        state.marginSkus.forEach(s => {
+          const m = calcMarginMetrics(s);
+          rows.push([s.name, s.buyJpy, s.sellKrw, m.totalCost, m.netProfit, m.marginPct.toFixed(1), m.breakeven]);
+        });
+        downloadCsv('margincalc_skus.csv', rows);
+      });
+
+      // =========================================================
+      // APP 3: SAFEBITE JP
+      // =========================================================
+      const ALLERGEN_DICT = [
+        { id: 'egg', label: '난류 (卵)', terms: ['卵', '玉子', '卵白', '卵黄', 'マヨネーズ'] },
+        { id: 'milk', label: '유제품 (乳)', terms: ['乳', '牛乳', 'チーズ', 'バター', 'クリーム', '脱脂粉乳', 'ホエイ'] },
+        { id: 'wheat', label: '밀 (小麦)', terms: ['小麦', '小麦粉', 'グルテン', 'パン粉'] },
+        { id: 'peanut', label: '땅콩 (落花生)', terms: ['落花生', 'ピーナッツ'] },
+        { id: 'buckwheat', label: '메밀 (そば)', terms: ['そば', '蕎麦'] },
+        { id: 'shrimp', label: '새우 (えび)', terms: ['えび', 'エビ', '海老'] },
+        { id: 'crab', label: '게 (かに)', terms: ['かに', 'カニ', '蟹'] },
+        { id: 'walnut', label: '호두 (くるみ)', terms: ['くるみ', 'クルミ', '胡桃'] },
+        { id: 'soy', label: '대두 (大豆)', terms: ['大豆', 'しょうゆ', '醤油', 'みそ', '豆腐', 'きな粉'] },
+        { id: 'pork', label: '돼지고기 (豚肉)', terms: ['豚肉', 'ポーク', 'ラード', 'ゼラチン', 'ハム', 'ベーコン'] },
+        { id: 'alcohol', label: '알코올 (酒精)', terms: ['酒精', 'アルコール', 'みりん', '清酒', '洋酒', 'ワイン'] }
+      ];
+
+      const SAMPLE_PRODUCTS = [
+        { name: '로손 카라아게쿤', text: '原材料名：鶏肉（タイ産）、小麦粉、植物油脂、でん粉、食塩、砂糖、卵白粉、脱脂粉乳、しょうゆ（大豆・小麦を含む）、香辛料、ポークエキス／加工デンプン' },
+        { name: '세븐일레븐 연어 오니기리', text: '原材料名：うるち米（国産）、紅鮭ほぐし身、海苔、食塩／調味料（アミノ酸等）、pH調整剤' },
+        { name: '패밀리마트 타마고 샌드', text: '原材料名：食パン（小麦粉、砂糖、バター、食塩）、玉子サラダ（ゆで卵、マヨネーズ、植物油脂、醸造酢）、牛乳／乳化剤' },
+        { name: '도쿄 바나나 디저트', text: '原材料名：バナナカスタードクリーム（牛乳、砂糖、卵黄、小麦粉、バナナピューレ）、洋酒、ゼラチン／香料' }
+      ];
+
+      function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      function renderAllergen() {
+        // Chips
+        const chipWrap = document.getElementById('alChipContainer');
+        chipWrap.innerHTML = '';
+        ALLERGEN_DICT.forEach(item => {
+          const active = state.selectedAllergens.includes(item.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-3 py-1.5 rounded-full text-xs font-semibold border transition ' +
+            (active ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50');
+          btn.textContent = item.label;
+          btn.addEventListener('click', () => {
+            if (active) state.selectedAllergens = state.selectedAllergens.filter(x => x !== item.id);
+            else state.selectedAllergens.push(item.id);
+            saveState();
+            renderAllergen();
+          });
+          chipWrap.appendChild(btn);
+        });
+        document.getElementById('alSelectedCount').textContent = state.selectedAllergens.length + '개 선택됨';
+
+        // Presets
+        const presetWrap = document.getElementById('alPresets');
+        if (!presetWrap.hasChildNodes()) {
+          SAMPLE_PRODUCTS.forEach(p => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 transition';
+            b.textContent = p.name;
+            b.addEventListener('click', () => {
+              state.allergenText = p.text;
+              document.getElementById('alTextInput').value = p.text;
+              saveState();
+              runAllergenScan();
+            });
+            presetWrap.appendChild(b);
+          });
+        }
+
+        document.getElementById('alTextInput').value = state.allergenText;
+        runAllergenScan();
+      }
+
+      function runAllergenScan() {
+        const text = document.getElementById('alTextInput').value || '';
+        state.allergenText = text;
+        saveState();
+
+        const hits = [];
+        const activeDefs = ALLERGEN_DICT.filter(a => state.selectedAllergens.includes(a.id));
+        const allMatchedTerms = [];
+
+        activeDefs.forEach(def => {
+          const found = def.terms.filter(t => text.includes(t));
+          if (found.length > 0) {
+            hits.push({ label: def.label, terms: found });
+            found.forEach(t => allMatchedTerms.push(t));
+          }
+        });
+
+        let highlighted = escapeHtml(text || '분석할 일본어 원재료 텍스트를 입력하세요.');
+        const uniqueTerms = [...new Set(allMatchedTerms)].sort((a, b) => b.length - a.length);
+        uniqueTerms.forEach(term => {
+          const safeTerm = escapeHtml(term);
+          highlighted = highlighted.split(safeTerm).join('<mark class="allergen-hit">' + safeTerm + '</mark>');
+        });
+        document.getElementById('alHighlightBox').innerHTML = highlighted;
+
+        const card = document.getElementById('alVerdictCard');
+        const list = document.getElementById('alMatchedList');
+        if (!text.trim()) {
+          card.className = 'rounded-2xl p-4 border border-slate-200 bg-slate-50 text-slate-700';
+          card.innerHTML = '<p class="text-sm font-bold">입력 대기 중</p><p class="text-xs mt-1">샘플 버튼을 누르거나 일본어 원재료를 붙여넣으세요.</p>';
+          list.innerHTML = '';
+        } else if (hits.length > 0) {
+          card.className = 'rounded-2xl p-4 border border-rose-300 bg-rose-50 text-rose-900';
+          card.innerHTML = '<p class="text-base font-bold">섭취 주의 — 회피 성분 ' + hits.length + '종 검출</p><p class="text-xs mt-1">설정한 알레르기/식이제한 성분이 원재료에 포함되어 있습니다.</p>';
+          list.innerHTML = hits.map(h =>
+            '<div class="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-rose-50/70 border border-rose-100">' +
+              '<span class="font-bold text-rose-800">' + h.label + '</span>' +
+              '<span class="text-rose-700">검출어: ' + h.terms.join(', ') + '</span>' +
+            '</div>'
+          ).join('');
+        } else {
+          card.className = 'rounded-2xl p-4 border border-emerald-300 bg-emerald-50 text-emerald-900';
+          card.innerHTML = '<p class="text-base font-bold">검출 없음 — 선택한 회피 성분 미발견</p><p class="text-xs mt-1">선택한 ' + activeDefs.length + '개 항목 기준 위험 키워드가 발견되지 않았습니다.</p>';
+          list.innerHTML = '';
+        }
+      }
+
+      document.getElementById('btnScanAllergen').addEventListener('click', () => {
+        runAllergenScan();
+        showToast('성분표 분석을 완료했습니다.');
+      });
+      document.getElementById('alTextInput').addEventListener('input', runAllergenScan);
+      document.getElementById('alPhotoInput').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          document.getElementById('alPhotoPreview').src = ev.target.result;
+          document.getElementById('alPhotoPreviewWrap').classList.remove('hidden');
+          showToast('성분표 사진 미리보기를 불러왔습니다.');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // =========================================================
+      // APP 4: TAXSNAP JP
+      // =========================================================
+      function renderTax() {
+        const items = [...state.taxItems].sort((a, b) => b.date.localeCompare(a.date));
+        const medSum = items.filter(i => i.cat === '의료비' || i.cat === '통원교통비').reduce((a, b) => a + b.amount, 0);
+        const totalSum = items.reduce((a, b) => a + b.amount, 0);
+        const pct = Math.min(100, Math.round((medSum / 100000) * 100));
+
+        document.getElementById('taxMedStatus').textContent = '¥' + medSum.toLocaleString() + ' / ¥100,000 (' + pct + '%)';
+        document.getElementById('taxMedBar').style.width = pct + '%';
+        document.getElementById('taxTotalSum').textContent = '총 ¥' + totalSum.toLocaleString();
+
+        const hintEl = document.getElementById('taxMedHint');
+        if (medSum > 100000) {
+          hintEl.textContent = '기준선(10만엔)을 ¥' + (medSum - 100000).toLocaleString() + ' 초과하여 의료비 공제 신고 대상입니다.';
+        } else {
+          hintEl.textContent = '의료비 공제 기준선까지 ¥' + (100000 - medSum).toLocaleString() + ' 남았습니다. 통원 전철·버스비도 함께 기록하세요.';
+        }
+
+        const listEl = document.getElementById('taxList');
+        listEl.innerHTML = '';
+        items.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 text-xs';
+          row.innerHTML =
+            '<div class="min-w-0">' +
+              '<p class="font-semibold text-slate-900 truncate">' + item.vendor + '</p>' +
+              '<p class="text-slate-500">' + item.date + ' · ' + item.cat + '</p>' +
+            '</div>' +
+            '<div class="flex items-center gap-2 shrink-0">' +
+              '<span class="font-bold text-slate-900">¥' + item.amount.toLocaleString() + '</span>' +
+              '<button data-del-tax="' + item.id + '" type="button" class="text-slate-400 hover:text-rose-600">삭제</button>' +
+            '</div>';
+          listEl.appendChild(row);
+        });
+        listEl.querySelectorAll('[data-del-tax]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.taxItems = state.taxItems.filter(x => x.id !== btn.dataset.delTax);
+            saveState();
+            renderTax();
+            showToast('영수증 항목을 삭제했습니다.');
+          });
+        });
+
+        const cats = ['의료비', '통원교통비', '고향납세', '사업경비'];
+        const totals = cats.map(c => items.filter(i => i.cat === c).reduce((a, b) => a + b.amount, 0));
+        const ctx = document.getElementById('taxChart').getContext('2d');
+        if (taxChartInstance) taxChartInstance.destroy();
+        taxChartInstance = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: cats,
+            datasets: [{ data: totals, backgroundColor: ['#4F46E5', '#0EA5E9', '#10B981', '#F59E0B'], borderWidth: 0 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'right' } }
+          }
+        });
+      }
+
+      document.getElementById('taxDate').value = '2026-12-01';
+      document.getElementById('taxForm').addEventListener('submit', e => {
+        e.preventDefault();
+        state.taxItems.push({
+          id: 't_' + Date.now(),
+          date: document.getElementById('taxDate').value,
+          vendor: document.getElementById('taxVendor').value.trim(),
+          amount: parseInt(document.getElementById('taxAmount').value, 10) || 0,
+          cat: document.getElementById('taxCat').value
+        });
+        saveState();
+        document.getElementById('taxVendor').value = '';
+        document.getElementById('taxAmount').value = '';
+        renderTax();
+        showToast('영수증을 추가했습니다.');
+      });
+
+      document.getElementById('btnExportTax').addEventListener('click', () => {
+        const rows = [['결제일', '지출처', '카테고리', '금액(JPY)']];
+        state.taxItems.forEach(t => rows.push([t.date, t.vendor, t.cat, t.amount]));
+        downloadCsv('taxsnap_jp_2026.csv', rows);
+      });
+
+      // =========================================================
+      // APP 5: PASSLOOP
+      // =========================================================
+      const DECK_LABELS = { jlpt: 'JLPT N1 핵심', biz: '일본 비즈니스 경어', mgmt: '관리직 승급·실무' };
+
+      function updateDday() {
+        const targetStr = document.getElementById('plExamDate').value || state.passExamDate;
+        state.passExamDate = targetStr;
+        saveState();
+        const today = new Date('2026-12-01T00:00:00+09:00');
+        const target = new Date(targetStr + 'T00:00:00+09:00');
+        const diffDays = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+        document.getElementById('plDdayBadge').textContent = diffDays >= 0 ? 'D-' + diffDays : 'D+' + Math.abs(diffDays);
+      }
+
+      function renderPassLoop() {
+        document.getElementById('plExamDate').value = state.passExamDate;
+        updateDday();
+
+        const tabWrap = document.getElementById('plDeckTabs');
+        tabWrap.innerHTML = '';
+        Object.entries(DECK_LABELS).forEach(([key, label]) => {
+          const active = state.passDeck === key;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition ' +
+            (active ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200');
+          b.textContent = label;
+          b.addEventListener('click', () => {
+            state.passDeck = key;
+            currentCardIdx = 0;
+            saveState();
+            renderPassLoop();
+          });
+          tabWrap.appendChild(b);
+        });
+
+        const deckCards = state.passCards.filter(c => c.deck === state.passDeck);
+        const masteredAll = state.passCards.filter(c => c.mastered).length;
+        document.getElementById('plReviewedToday').textContent = state.passReviewedToday;
+        document.getElementById('plMasteredCount').textContent = masteredAll;
+
+        if (deckCards.length === 0) {
+          document.getElementById('plCardFront').textContent = '이 덱에 카드가 없습니다.';
+          document.getElementById('plCardHint').textContent = '오른쪽 폼에서 카드를 추가해 보세요.';
+          document.getElementById('plCardMeta').textContent = '0 / 0';
+          return;
+        }
+        if (currentCardIdx >= deckCards.length) currentCardIdx = 0;
+        const card = deckCards[currentCardIdx];
+
+        document.getElementById('plCardMeta').textContent = DECK_LABELS[state.passDeck] + ' · ' + (currentCardIdx + 1) + ' / ' + deckCards.length;
+        document.getElementById('plCardLevel').textContent = card.mastered ? '마스터 (+' + card.interval + '일)' : (card.interval > 0 ? '복습 중 (+' + card.interval + '일)' : '신규 학습');
+        document.getElementById('plCardFront').textContent = card.front;
+        document.getElementById('plCardHint').textContent = card.hint || '';
+        document.getElementById('plCardBack').textContent = card.back;
+        document.getElementById('plCardExample').textContent = card.example || '';
+
+        document.getElementById('plAnswerBox').classList.add('hidden');
+        document.getElementById('plGradeRow').classList.add('hidden');
+        document.getElementById('btnShowAnswer').classList.remove('hidden');
+      }
+
+      document.getElementById('plExamDate').addEventListener('change', updateDday);
+
+      document.getElementById('btnShowAnswer').addEventListener('click', () => {
+        document.getElementById('plAnswerBox').classList.remove('hidden');
+        document.getElementById('plGradeRow').classList.remove('hidden');
+        document.getElementById('btnShowAnswer').classList.add('hidden');
+      });
+
+      document.querySelectorAll('.pl-grade-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const deckCards = state.passCards.filter(c => c.deck === state.passDeck);
+          if (deckCards.length === 0) return;
+          const card = deckCards[currentCardIdx];
+          const grade = btn.dataset.grade;
+          if (grade === 'again') {
+            card.interval = 0;
+            card.mastered = false;
+            showToast('다시 복습 큐에 남겼습니다.');
+          } else if (grade === 'good') {
+            card.interval = (card.interval || 0) + 1;
+            card.mastered = card.interval >= 3;
+            showToast('다음 복습: +' + card.interval + '일');
+          } else {
+            card.interval = (card.interval || 0) + 4;
+            card.mastered = true;
+            showToast('마스터 완료 (+' + card.interval + '일)');
+          }
+          state.passReviewedToday += 1;
+          currentCardIdx = (currentCardIdx + 1) % deckCards.length;
+          saveState();
+          renderPassLoop();
+        });
+      });
+
+      document.getElementById('plAddForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const deck = document.getElementById('plNewDeck').value;
+        state.passCards.push({
+          id: 'c_' + Date.now(),
+          deck,
+          front: document.getElementById('plNewFront').value.trim(),
+          hint: '사용자 추가 카드',
+          back: document.getElementById('plNewBack').value.trim(),
+          example: document.getElementById('plNewEx').value.trim(),
+          interval: 0,
+          mastered: false
+        });
+        state.passDeck = deck;
+        currentCardIdx = state.passCards.filter(c => c.deck === deck).length - 1;
+        saveState();
+        document.getElementById('plNewFront').value = '';
+        document.getElementById('plNewBack').value = '';
+        document.getElementById('plNewEx').value = '';
+        renderPassLoop();
+        showToast('새 약점 카드를 추가했습니다.');
+      });
+
+
+      // JSON Backup & Restore
+      document.getElementById('btnBackupJson').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'bomu-mvp-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('전체 데이터 JSON 백업을 저장했습니다.');
+      });
+
+      document.getElementById('inputRestoreJson').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            state = Object.assign(getDefaultState(), parsed);
+            saveState();
+            switchApp(state.activeApp || 'hamucare');
+            showToast('백업 데이터를 복원했습니다.');
+          } catch (err) {
+            showToast('유효한 JSON 백업 파일이 아닙니다.');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // PWA Service Worker registration (HTTPS / localhost only)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      // Init Lucide icons and initial view
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+      switchApp(state.activeApp || 'hamucare');
+    })();
+  </script>
+</body>
+</html>
