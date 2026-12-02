@@ -1,5 +1,5 @@
-const CACHE_NAME = 'bomu-mvp-suite-v1';
-const ASSETS = ['./', './index.html', './manifest.json', './privacy.html', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'bomu-mvp-suite-v3.8';
+const ASSETS = ['./', './index.html', './manifest.json', './privacy.html', './icon-192.png', './icon-512.png', './vendor/tailwind.js', './vendor/chart.umd.min.js', './vendor/lucide.min.js'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
@@ -21,7 +21,7 @@ self.addEventListener('fetch', (event) => {
     caches.match(event.request).then((cached) => {
       const network = fetch(event.request)
         .then((res) => {
-          if (res && res.status === 200 && res.type === 'basic') {
+          if (res && res.status === 200 && (res.type === 'basic' || res.type === 'cors')) {
             const clone = res.clone();
             caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
           }
