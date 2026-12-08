@@ -99,7 +99,7 @@
 
     <!-- Desktop Sidebar -->
     <aside class="desktop-sidebar hidden md:flex md:flex-col w-64 shrink-0 bg-white border-r border-slate-200 p-4 gap-1.5">
-      <p class="px-3 py-1.5 text-xs font-semibold text-slate-400 uppercase tracking-wider">5개 수익형 MVP</p>
+      <p class="px-3 py-1.5 text-xs font-semibold text-slate-400 uppercase tracking-wider">6개 수익형 MVP</p>
       <button data-app="hamucare" type="button" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition">
         <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0"><i data-lucide="heart-pulse" class="w-4 h-4"></i></span>
         <span class="min-w-0">
@@ -133,6 +133,13 @@
         <span class="min-w-0">
           <span class="block font-semibold text-slate-900 truncate">5. PassLoop</span>
           <span class="block text-xs text-slate-500 truncate">JLPT·자격증 간격반복</span>
+        </span>
+      </button>
+      <button data-app="sell" type="button" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition">
+        <span class="w-8 h-8 rounded-lg bg-violet-100 text-violet-700 flex items-center justify-center shrink-0"><i data-lucide="store" class="w-4 h-4"></i></span>
+        <span class="min-w-0">
+          <span class="block font-semibold text-slate-900 truncate">6. SellHelper JP</span>
+          <span class="block text-xs text-slate-500 truncate">중고 판매·순수익·출품 문안</span>
         </span>
       </button>
 
@@ -745,6 +752,273 @@
         </div>
       </section>
 
+      <!-- ========================================================= -->
+      <!-- APP 6: SELLHELPER JP (일본 중고 판매 도우미)                 -->
+      <!-- ========================================================= -->
+      <section id="view-sell" class="app-view hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-700 bg-violet-50 px-2.5 py-1 rounded-full">MVP 6 · 일본 중고 판매</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">SellHelper JP — 채널별 순수익 · 출품 문안 · 판매 기록</h2>
+          </div>
+          <button id="btnExportSell" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> 판매 기록 CSV
+          </button>
+        </div>
+
+        <!-- 채널별 예상 수령액 비교 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-1">채널별 예상 수령액 비교</h3>
+          <p class="text-xs text-slate-500 mb-4">판매가를 넣으면 메르카리·라쿠마·Yahoo!フリマ·야후오크의 수수료를 뺀 예상 수령액을 비교합니다. 수수료·배송 프리셋은 2026-12-09 확인 기준입니다.</p>
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-4">
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="sellCalcPrice">판매가 (JPY)</label>
+              <input id="sellCalcPrice" type="number" min="0" step="1" placeholder="3980" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="sellCalcPreset">배송 프리셋 (2026-12-09 확인)</label>
+              <select id="sellCalcPreset" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-violet-500"></select>
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="sellCalcShip">배송비 (JPY)</label>
+              <input id="sellCalcShip" type="number" min="0" step="1" placeholder="210" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="sellCalcPack">포장비 (JPY · 선택)</label>
+              <input id="sellCalcPack" type="number" min="0" step="1" placeholder="0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+            <div class="min-w-0 flex items-end pb-1">
+              <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                <input id="sellCalcShipBySeller" type="checkbox" checked class="w-4 h-4 rounded accent-violet-600" />
+                배송비를 판매자가 부담 (送料込み)
+              </label>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-end gap-3 mb-4 rounded-xl bg-slate-50 border border-slate-200 p-3">
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="sellRakumaRate">라쿠마 내 수수료율 (%)</label>
+              <input id="sellRakumaRate" type="number" min="0" max="100" step="0.5" class="w-28 rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">라쿠마 요율은 전월 26일~당월 25일 거래 완료 실적(판매 횟수+금액 모두 충족)으로 정해집니다: 9% (4회·¥5,000 이상) / 8% (6회·¥10,000) / 7% (8회·¥30,000) / 6% (10회·¥50,000) / 4.5% (10회·¥100,000). 해당 없으면 10%입니다.</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm min-w-[520px]">
+              <thead>
+                <tr class="text-left text-xs text-slate-500 border-b border-slate-100">
+                  <th class="py-2 pr-3 font-medium">채널</th>
+                  <th class="py-2 pr-3 font-medium">수수료율</th>
+                  <th class="py-2 pr-3 font-medium">판매 수수료</th>
+                  <th class="py-2 font-medium">예상 수령액</th>
+                </tr>
+              </thead>
+              <tbody id="sellCompareBody"></tbody>
+            </table>
+          </div>
+          <div class="mt-3 space-y-1 text-[11px] text-slate-500 leading-relaxed">
+            <p>· Yahoo!フリマ 수수료는 세抜 4.54% + 소비세 방식이라 단순 5% 계산과 실제 공제액이 다를 수 있습니다. 이 표의 금액은 그 전용 수식으로 계산한 추정치입니다.</p>
+            <p>· 야후오크는 자동차·오토바이 차체 등 특정 카테고리에 고정 이용료가 적용되는 예외가 있습니다. 일반 중고품 기준 10%로 계산합니다.</p>
+            <p>· Yahoo!フリマ·야후오크(おてがる配送)는 2026-12-28 배송비 개정 예정입니다. 프리셋 요금은 개정 전 현행 요금이니 발송 시점에 다시 확인하세요.</p>
+          </div>
+        </div>
+
+        <!-- 출품 문안 생성 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-1">출품 문안 생성</h3>
+          <p class="text-xs text-slate-500 mb-4">입력한 내용으로 제목과 설명문을 만듭니다. 비워 둔 항목은 지어내지 않고 「（未入力）」로 남습니다.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="sellFName">상품명</label>
+              <input id="sellFName" type="text" placeholder="예: 아로마 디퓨저" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="sellFBrand">브랜드·제조사</label>
+              <input id="sellFBrand" type="text" placeholder="예: 無印良品" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="sellFModel">형번·모델명</label>
+              <input id="sellFModel" type="text" placeholder="예: MJ-ADB1" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="sellFCondition">상품 상태</label>
+              <select id="sellFCondition" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+                <option value="新品、未使用">新品、未使用</option>
+                <option value="未使用に近い">未使用に近い</option>
+                <option value="目立った傷や汚れなし" selected>目立った傷や汚れなし</option>
+                <option value="やや傷や汚れあり">やや傷や汚れあり</option>
+                <option value="傷や汚れあり">傷や汚れあり</option>
+                <option value="全体的に状態が悪い">全体的に状態が悪い</option>
+              </select>
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="sellFChannel">제목 기준 채널</label>
+              <select id="sellFChannel" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+                <option value="mercari">메르카리 (40자)</option>
+                <option value="rakuma">라쿠마 (65자)</option>
+                <option value="yahooFleamarket">Yahoo!フリマ (65자)</option>
+                <option value="yahooAuction">야후오크 (65자)</option>
+              </select>
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="sellFSpecs">사이즈·스펙</label>
+              <input id="sellFSpecs" type="text" placeholder="예: 용량 300ml / 화이트" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="sellFOperation">동작 확인 내용</label>
+              <input id="sellFOperation" type="text" placeholder="예: 전원·미스트 분사 정상 작동 확인" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="sellFFlaws">흠집·결함</label>
+              <input id="sellFFlaws" type="text" placeholder="예: 뚜껑에 작은 긁힘 1곳 (사진 참조)" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="sellFAccessories">부속품</label>
+              <input id="sellFAccessories" type="text" placeholder="예: 본체·전원 어댑터·설명서" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+            <div class="min-w-0 sm:col-span-2 lg:col-span-3">
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="sellFShipNote">발송 메모</label>
+              <input id="sellFShipNote" type="text" placeholder="예: 구입 후 1~2일 안에 발송합니다" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+          </div>
+          <div class="mt-4 space-y-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label class="text-xs font-medium text-slate-600" for="sellGenTitle">생성 제목</label>
+                <span id="sellTitleCount" class="text-xs text-slate-500"></span>
+              </div>
+              <div class="flex gap-2">
+                <input id="sellGenTitle" type="text" readonly class="flex-1 min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
+                <button id="btnSellCopyTitle" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold transition">제목 복사</button>
+              </div>
+              <p id="sellTitleWarn" class="hidden text-[11px] text-rose-600 mt-1"></p>
+            </div>
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label class="text-xs font-medium text-slate-600" for="sellGenDesc">생성 설명문 (직접 고칠 수 있습니다)</label>
+                <button id="btnSellCopyDesc" type="button" class="shrink-0 px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold transition">설명문 복사</button>
+              </div>
+              <textarea id="sellGenDesc" rows="12" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"></textarea>
+            </div>
+            <p id="sellLintWarn" class="hidden text-[11px] font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnSellRegen" type="button" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">문안 다시 생성</button>
+              <button id="btnSellToRecord" type="button" class="px-3 py-2 rounded-xl bg-white border border-violet-200 text-xs font-semibold text-violet-700 hover:bg-violet-50">이 내용으로 판매 기록 초안 만들기</button>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">「返品不可」·노클레임·노리턴 같은 문구는 메르카리·Yahoo!フリマ에서 금지되어 있어 템플릿에 넣지 않았습니다. 입력 내용에 포함되면 위쪽에 경고가 표시됩니다.</p>
+          </div>
+        </div>
+
+        <!-- 판매 기록 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <form id="sellItemForm" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 space-y-3.5">
+            <h3 class="text-sm font-bold text-slate-900">판매 기록 등록</h3>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="sellIName">상품명</label>
+              <input id="sellIName" type="text" required placeholder="예: 아로마 디퓨저" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="min-w-0">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="sellIBrand">브랜드</label>
+                <input id="sellIBrand" type="text" placeholder="無印良品" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+              <div class="min-w-0">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="sellIModel">형번</label>
+                <input id="sellIModel" type="text" placeholder="MJ-ADB1" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="min-w-0">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="sellICondition">상태</label>
+                <select id="sellICondition" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+                  <option value="新品、未使用">新品、未使用</option>
+                  <option value="未使用に近い">未使用に近い</option>
+                  <option value="目立った傷や汚れなし" selected>目立った傷や汚れなし</option>
+                  <option value="やや傷や汚れあり">やや傷や汚れあり</option>
+                  <option value="傷や汚れあり">傷や汚れあり</option>
+                  <option value="全体的に状態が悪い">全体的に状態が悪い</option>
+                </select>
+              </div>
+              <div class="min-w-0">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="sellIChannel">출품 채널</label>
+                <select id="sellIChannel" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+                  <option value="mercari">메르카리</option>
+                  <option value="rakuma">라쿠마</option>
+                  <option value="yahooFleamarket">Yahoo!フリマ</option>
+                  <option value="yahooAuction">야후오크</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="min-w-0">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="sellICost">원가 (JPY · 선택 — 넣으면 실이익 계산)</label>
+                <input id="sellICost" type="number" min="0" step="1" placeholder="비우면 이익 미계산" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+              <div class="min-w-0">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="sellIListPrice">출품가 (JPY)</label>
+                <input id="sellIListPrice" type="number" min="0" step="1" required placeholder="3980" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="min-w-0">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="sellIShip">배송비 (JPY)</label>
+                <input id="sellIShip" type="number" min="0" step="1" placeholder="210" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+              <div class="min-w-0">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="sellIPack">포장비 (JPY)</label>
+                <input id="sellIPack" type="number" min="0" step="1" placeholder="0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+              <input id="sellIShipBySeller" type="checkbox" checked class="w-4 h-4 rounded accent-violet-600" />
+              배송비를 판매자가 부담 (送料込み)
+            </label>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="min-w-0">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="sellIStatus">진행 상태</label>
+                <select id="sellIStatus" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+                  <option value="draft">초안 (下書き)</option>
+                  <option value="listed">출품 중 (出品中)</option>
+                  <option value="dealing">거래 중 (取引中)</option>
+                  <option value="done">완료 (完了)</option>
+                </select>
+              </div>
+              <div class="min-w-0">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="sellISoldDate">판매일</label>
+                <input id="sellISoldDate" type="date" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="min-w-0">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="sellISoldPrice">실판매가 (JPY · 완료 시)</label>
+                <input id="sellISoldPrice" type="number" min="0" step="1" placeholder="3980" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+              <div class="min-w-0">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="sellIActualPayout">실제 정산액 (JPY · 선택)</label>
+                <input id="sellIActualPayout" type="number" min="0" step="1" placeholder="정산 내역 금액" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="sellIMemo">메모</label>
+              <input id="sellIMemo" type="text" placeholder="자유 메모" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold transition">기록 추가</button>
+          </form>
+
+          <div class="lg:col-span-7 space-y-5">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <h3 class="text-sm font-bold text-slate-900">월 합계 (완료 건 · 판매일 기준)</h3>
+                <input id="sellMonth" type="month" class="rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+              <div id="sellMonthSummary" class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center"></div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <h3 class="text-sm font-bold text-slate-900 mb-3">판매 기록 목록</h3>
+              <div id="sellList" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </main>
 
     <!-- Mobile Bottom Navigation -->
@@ -763,6 +1037,9 @@
       </button>
       <button data-app="passloop" type="button" class="mob-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500">
         <i data-lucide="graduation-cap" class="w-4 h-4"></i><span>시험</span>
+      </button>
+      <button data-app="sell" type="button" class="mob-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500">
+        <i data-lucide="store" class="w-4 h-4"></i><span>판매</span>
       </button>
     </nav>
   </div>
@@ -814,6 +1091,11 @@
             { id: 'c5', deck: 'biz', front: '差し支えなければ', hint: '정중한 조건·요청 표현', back: '괜찮으시다면, 지장이 없으시다면', example: '差し支えなければ、今週木曜の午後にお時間をいただけますでしょうか。', interval: 0, mastered: false },
             { id: 'c6', deck: 'mgmt', front: 'KPI와 KGI의 차이', hint: '관리직 승급 면접·기획 핵심', back: 'KGI는 최종 목표 지표, KPI는 그 달성을 추적하는 중간 과정 지표', example: 'KGI: 월 순이익 10만엔 / KPI: 주간 유료 전환율 8% 이상', interval: 0, mastered: false },
             { id: 'c7', deck: 'mgmt', front: 'PDCA vs OODA 루프', hint: '불확실성이 높은 신사업 의사결정', back: 'PDCA는 계획 중심 반복 개선, OODA는 관찰-판단-결정-실행의 고속 대응', example: '초기 MVP 검증에서는 OODA로 시장 반응에 즉시 피벗한다.', interval: 0, mastered: false }
+          ],
+          sellRakumaRate: 10,
+          sellItems: [
+            { id: 's1', name: '무인양품 아로마 디퓨저', brand: '無印良品', model: 'MJ-ADB1', condition: '未使用に近い', costPrice: 1500, listPrice: 3980, channel: 'mercari', shippingFee: 210, shippingBySeller: true, packingFee: 50, status: 'done', soldPrice: 3980, soldDate: '2026-11-30', actualPayout: null, memo: '샘플 기록입니다', createdAt: '2026-11-28' },
+            { id: 's2', name: '닌텐도 스위치 프로 컨트롤러', brand: 'Nintendo', model: 'HAC-A-FSSKA', condition: '目立った傷や汚れなし', costPrice: null, listPrice: 5500, channel: 'rakuma', shippingFee: 200, shippingBySeller: true, packingFee: 0, status: 'listed', soldPrice: null, soldDate: '', actualPayout: null, memo: '', createdAt: '2026-12-05' }
           ]
         };
       }
@@ -915,6 +1197,7 @@
         if (appId === 'allergen') renderAllergen();
         if (appId === 'taxsnap') renderTax();
         if (appId === 'passloop') renderPassLoop();
+        if (appId === 'sell') renderSell();
       }
 
       document.querySelectorAll('.nav-btn, .mob-btn').forEach(btn => {
@@ -938,7 +1221,7 @@
         saveState();
         currentCardIdx = 0;
         switchApp(state.activeApp);
-        showToast('5개 앱 샘플 데이터를 초기 상태로 복원했습니다.');
+        showToast('6개 앱 샘플 데이터를 초기 상태로 복원했습니다.');
       });
 
       document.getElementById('btnClearSeed').addEventListener('click', () => {
@@ -947,6 +1230,7 @@
         state.marginSkus = [];
         state.taxItems = [];
         state.passCards = [];
+        state.sellItems = [];
         state.selectedAllergens = [];
         state.allergenText = '';
         state.passReviewedToday = 0;
@@ -2217,6 +2501,461 @@
         document.getElementById('plNewEx').value = '';
         renderPassLoop();
         showToast('새 약점 카드를 추가했습니다.');
+      });
+
+
+      // =========================================================
+      // APP 6: SELLHELPER JP
+      // =========================================================
+      const SELL_CHANNELS = {
+        mercari: { label: '메르카리', titleLimit: 40 },
+        rakuma: { label: '라쿠마', titleLimit: 65 },
+        yahooFleamarket: { label: 'Yahoo!フリマ', titleLimit: 65 },
+        yahooAuction: { label: '야후오크', titleLimit: 65 }
+      };
+      const SELL_CHANNEL_ORDER = ['mercari', 'rakuma', 'yahooFleamarket', 'yahooAuction'];
+      const SELL_STATUS_LABELS = { draft: '초안', listed: '출품 중', dealing: '거래 중', done: '완료' };
+      // 배송 프리셋 (2026-12-09 확인 기준 · 요금은 변동될 수 있어 직접 입력도 항상 가능)
+      const SELL_SHIPPING_PRESETS = [
+        { group: '메르카리', label: 'らくらくメルカリ便 ネコポス', fee: 210 },
+        { group: '메르카리', label: 'らくらくメルカリ便 宅急便コンパクト (전용 자재 ¥70 별도)', fee: 450 },
+        { group: '메르카리', label: 'ゆうパケットポスト', fee: 215 },
+        { group: '메르카리', label: 'ゆうパケットポストmini', fee: 160 },
+        { group: '라쿠마', label: 'かんたんラクマパック ネコポス', fee: 200 },
+        { group: '라쿠마', label: 'かんたんラクマパック 宅急便コンパクト (전용 자재 ¥70 별도)', fee: 430 },
+        { group: '라쿠마', label: 'かんたんラクマパック ゆうパケット', fee: 200 },
+        { group: '라쿠마', label: 'かんたんラクマパック ゆうパケットポスト', fee: 175 },
+        { group: '라쿠마', label: 'かんたんラクマパック ゆうパケットポストmini', fee: 150 },
+        { group: '라쿠마', label: 'かんたんラクマパック ゆうパケットプラス', fee: 380 },
+        { group: 'Yahoo!フリマ·야후오크 (おてがる配送)', label: 'おてがる配送 ネコポス', fee: 210 },
+        { group: 'Yahoo!フリマ·야후오크 (おてがる配送)', label: 'おてがる配送 宅急便コンパクト', fee: 490 },
+        { group: 'Yahoo!フリマ·야후오크 (おてがる配送)', label: 'おてがる配送 ゆうパケット', fee: 215 },
+        { group: 'Yahoo!フリマ·야후오크 (おてがる配送)', label: 'おてがる配送 ゆうパケットポスト', fee: 210 },
+        { group: 'Yahoo!フリマ·야후오크 (おてがる配送)', label: 'おてがる配送 ゆうパケットポストmini', fee: 160 },
+        { group: 'Yahoo!フリマ·야후오크 (おてがる配送)', label: 'おてがる配送 ゆうパケットプラス', fee: 410 }
+      ];
+      const SELL_BANNED_PATTERNS = ['返品不可', '返金不可', 'ノークレーム', 'ノーリターン', 'ノーキャンセル', 'NCNR'];
+
+      // Yahoo!フリマ 전용 수수료 수식: 세抜 4.54% (반올림) + 소비세 10% (절삭)
+      function sellFeeYahooFlea(price) {
+        const p = Math.max(0, Number(price) || 0);
+        const base = Math.round(p * 0.0454);
+        return base + Math.floor(base * 0.1);
+      }
+
+      function sellFee(channel, price, rakumaRatePct) {
+        const p = Math.max(0, Number(price) || 0);
+        if (channel === 'yahooFleamarket') return sellFeeYahooFlea(p);
+        if (channel === 'rakuma') {
+          const r = Number(rakumaRatePct) > 0 ? Number(rakumaRatePct) : 10;
+          return Math.floor(p * r / 100);
+        }
+        return Math.floor(p * 0.10); // mercari · yahooAuction
+      }
+
+      function sellComparePayout(channel, price, shippingFee, shippingBySeller, packingFee, rakumaRatePct) {
+        const p = Number(price) || 0;
+        const fee = sellFee(channel, p, rakumaRatePct);
+        const ship = shippingBySeller ? (Number(shippingFee) || 0) : 0;
+        const pack = Number(packingFee) || 0;
+        return { fee: fee, payout: p - fee - ship - pack };
+      }
+
+      function sellHasCost(item) {
+        return item.costPrice !== null && item.costPrice !== undefined && item.costPrice !== '';
+      }
+
+      // 확정 수령액: 실제 정산액이 있으면 그것, 없으면 판매가−수수료−배송비(판매자 부담 시). 판매가 없으면 null
+      function sellItemPayout(item, rakumaRatePct) {
+        if (item.actualPayout !== null && item.actualPayout !== undefined && item.actualPayout !== '') {
+          return Number(item.actualPayout) || 0;
+        }
+        const sp = Number(item.soldPrice) || 0;
+        if (!sp) return null;
+        const fee = sellFee(item.channel, sp, rakumaRatePct);
+        const ship = item.shippingBySeller ? (Number(item.shippingFee) || 0) : 0;
+        return sp - fee - ship;
+      }
+
+      function sellItemProfit(item, rakumaRatePct) {
+        if (!sellHasCost(item)) return null;
+        const payout = sellItemPayout(item, rakumaRatePct);
+        if (payout === null) return null;
+        return payout - (Number(item.costPrice) || 0) - (Number(item.packingFee) || 0);
+      }
+
+      function sellMonthlySummary(items, monthStr, rakumaRatePct) {
+        const done = items.filter(i => i.status === 'done' && i.soldDate && String(i.soldDate).slice(0, 7) === monthStr);
+        let sales = 0, fees = 0, shipping = 0, profit = 0, profitCount = 0;
+        done.forEach(i => {
+          const sp = Number(i.soldPrice) || 0;
+          sales += sp;
+          fees += sellFee(i.channel, sp, rakumaRatePct);
+          if (i.shippingBySeller) shipping += Number(i.shippingFee) || 0;
+          const pr = sellItemProfit(i, rakumaRatePct);
+          if (pr !== null) { profit += pr; profitCount++; }
+        });
+        return { count: done.length, sales: sales, fees: fees, shipping: shipping, profit: profit, profitCount: profitCount };
+      }
+
+      function sellCountChars(s) {
+        return Array.from(String(s || '')).length;
+      }
+
+      function sellBuildTitle(f) {
+        return [f.brand, f.name, f.model].map(v => (v || '').trim()).filter(Boolean).join(' ');
+      }
+
+      function sellBuildDescription(f) {
+        const ph = v => (v && String(v).trim()) ? String(v).trim() : '（未入力）';
+        return [
+          '【商品について】',
+          '商品名：' + ph(f.name),
+          'メーカー・ブランド：' + ph(f.brand),
+          '型番：' + ph(f.model),
+          'サイズ・スペック：' + ph(f.specs),
+          '',
+          '【商品の状態】',
+          ph(f.condition),
+          '',
+          '【動作確認】',
+          ph(f.operation),
+          '',
+          '【傷・汚れ・不具合】',
+          ph(f.flaws),
+          '',
+          '【付属品】',
+          ph(f.accessories),
+          '',
+          '【発送について】',
+          ph(f.shipNote),
+          'ご不明な点がございましたら、購入前にお問い合わせください。'
+        ].join('\n');
+      }
+
+      function sellLintText(text) {
+        const t = String(text || '');
+        const hits = SELL_BANNED_PATTERNS.filter(p => t.indexOf(p) !== -1);
+        if (/\bNC(?![\w-])/.test(t)) hits.push('NC');
+        if (/\bNR(?![\w-])/.test(t)) hits.push('NR');
+        return hits;
+      }
+
+      function sellRakumaRate() {
+        const r = Number(state.sellRakumaRate);
+        return r > 0 ? r : 10;
+      }
+
+      function sellFeeRateLabel(channel) {
+        if (channel === 'mercari') return '10%';
+        if (channel === 'rakuma') return sellRakumaRate() + '% (내 요율)';
+        if (channel === 'yahooFleamarket') return '4.54%+소비세 (약 5%)';
+        return '10%';
+      }
+
+      function renderSellCompare() {
+        const rateEl = document.getElementById('sellRakumaRate');
+        if (document.activeElement !== rateEl) rateEl.value = sellRakumaRate();
+        const price = parseInt(document.getElementById('sellCalcPrice').value, 10) || 0;
+        const ship = parseInt(document.getElementById('sellCalcShip').value, 10) || 0;
+        const pack = parseInt(document.getElementById('sellCalcPack').value, 10) || 0;
+        const bySeller = document.getElementById('sellCalcShipBySeller').checked;
+        const rows = SELL_CHANNEL_ORDER.map(ch => {
+          const r = sellComparePayout(ch, price, ship, bySeller, pack, sellRakumaRate());
+          return { ch: ch, fee: r.fee, payout: r.payout };
+        });
+        const maxPayout = rows.reduce((a, r) => Math.max(a, r.payout), -Infinity);
+        const body = document.getElementById('sellCompareBody');
+        body.innerHTML = '';
+        rows.forEach(r => {
+          const best = price > 0 && r.payout === maxPayout;
+          const tr = document.createElement('tr');
+          tr.className = 'border-b border-slate-50' + (best ? ' bg-violet-50 font-semibold' : '');
+          tr.innerHTML =
+            '<td class="py-2 pr-3 text-slate-900">' + SELL_CHANNELS[r.ch].label + (best ? ' <span class="text-[11px] text-violet-700 font-bold">최고 수령</span>' : '') + '</td>' +
+            '<td class="py-2 pr-3 text-slate-600">' + sellFeeRateLabel(r.ch) + '</td>' +
+            '<td class="py-2 pr-3 text-slate-600">−¥' + r.fee.toLocaleString() + '</td>' +
+            '<td class="py-2 text-slate-900">¥' + r.payout.toLocaleString() + '</td>';
+          body.appendChild(tr);
+        });
+      }
+
+      let sellDescEdited = false;
+
+      function sellListingFields() {
+        return {
+          name: document.getElementById('sellFName').value,
+          brand: document.getElementById('sellFBrand').value,
+          model: document.getElementById('sellFModel').value,
+          condition: document.getElementById('sellFCondition').value,
+          specs: document.getElementById('sellFSpecs').value,
+          operation: document.getElementById('sellFOperation').value,
+          flaws: document.getElementById('sellFFlaws').value,
+          accessories: document.getElementById('sellFAccessories').value,
+          shipNote: document.getElementById('sellFShipNote').value,
+          channel: document.getElementById('sellFChannel').value
+        };
+      }
+
+      function renderSellListing(forceDesc) {
+        const f = sellListingFields();
+        const title = sellBuildTitle(f);
+        document.getElementById('sellGenTitle').value = title;
+        const limit = SELL_CHANNELS[f.channel].titleLimit;
+        const len = sellCountChars(title);
+        const countEl = document.getElementById('sellTitleCount');
+        countEl.textContent = len + ' / ' + limit + '자 (' + SELL_CHANNELS[f.channel].label + ')';
+        countEl.className = 'text-xs ' + (len > limit ? 'text-rose-600 font-bold' : 'text-slate-500');
+        const warnEl = document.getElementById('sellTitleWarn');
+        if (len > limit) {
+          warnEl.textContent = '제목이 ' + SELL_CHANNELS[f.channel].label + ' 제한 ' + limit + '자를 ' + (len - limit) + '자 초과했습니다. 브랜드·형번 중 짧은 쪽부터 줄여 보세요.';
+          warnEl.classList.remove('hidden');
+        } else {
+          warnEl.classList.add('hidden');
+        }
+        const descEl = document.getElementById('sellGenDesc');
+        if (forceDesc || !sellDescEdited) {
+          descEl.value = sellBuildDescription(f);
+          if (forceDesc) sellDescEdited = false;
+        }
+        const lintTargets = [title, descEl.value, f.name, f.brand, f.model, f.operation, f.flaws, f.accessories, f.specs, f.shipNote].join('\n');
+        const hits = sellLintText(lintTargets);
+        const lintEl = document.getElementById('sellLintWarn');
+        if (hits.length) {
+          lintEl.textContent = '주의: 플랫폼에서 금지된 표현이 포함되어 있습니다 — ' + hits.join(', ') + '. 이 표현이 있으면 상품 삭제·이용 제한의 대상이 될 수 있으니 빼고 출품하세요.';
+          lintEl.classList.remove('hidden');
+        } else {
+          lintEl.classList.add('hidden');
+        }
+      }
+
+      function renderSellRecords() {
+        const monthEl = document.getElementById('sellMonth');
+        if (!monthEl.value) monthEl.value = todayStr().slice(0, 7);
+        const sum = sellMonthlySummary(state.sellItems, monthEl.value, sellRakumaRate());
+        const cards = [
+          { label: '완료 건수', value: sum.count + '건' },
+          { label: '매출 (실판매가)', value: '¥' + sum.sales.toLocaleString() },
+          { label: '수수료 합계', value: '¥' + sum.fees.toLocaleString() },
+          { label: '배송비 합계', value: '¥' + sum.shipping.toLocaleString() },
+          { label: '순이익 (원가 입력 ' + sum.profitCount + '건)', value: '¥' + sum.profit.toLocaleString() }
+        ];
+        const sumEl = document.getElementById('sellMonthSummary');
+        sumEl.innerHTML = '';
+        cards.forEach(c => {
+          const d = document.createElement('div');
+          d.className = 'rounded-xl bg-slate-50 border border-slate-100 px-2 py-3';
+          d.innerHTML = '<p class="text-base font-bold text-slate-900">' + c.value + '</p><p class="text-[11px] text-slate-500 mt-0.5">' + c.label + '</p>';
+          sumEl.appendChild(d);
+        });
+
+        const items = [...state.sellItems].sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+        const listEl = document.getElementById('sellList');
+        listEl.innerHTML = '';
+        if (!items.length) {
+          listEl.innerHTML = '<p class="text-xs text-slate-500">아직 판매 기록이 없습니다. 왼쪽 폼에서 첫 기록을 추가해 보세요.</p>';
+        }
+        items.forEach(item => {
+          const payout = sellItemPayout(item, sellRakumaRate());
+          const profit = sellItemProfit(item, sellRakumaRate());
+          const row = document.createElement('div');
+          row.className = 'p-3 rounded-xl bg-slate-50 text-xs space-y-1.5';
+          row.innerHTML =
+            '<div class="flex items-start justify-between gap-2">' +
+              '<p class="font-semibold text-slate-900 text-sm min-w-0">' + escapeHtml(item.name) + '</p>' +
+              '<button data-del-sell="' + item.id + '" type="button" class="text-slate-400 hover:text-rose-600 shrink-0">삭제</button>' +
+            '</div>' +
+            '<p class="text-slate-500">' + SELL_CHANNELS[item.channel].label + ' · ' + escapeHtml(item.condition || '') +
+              ' · 출품가 ¥' + (Number(item.listPrice) || 0).toLocaleString() +
+              (Number(item.soldPrice) > 0 ? ' · 판매가 ¥' + Number(item.soldPrice).toLocaleString() + (item.soldDate ? ' (' + item.soldDate + ')' : '') : '') +
+            '</p>' +
+            '<p class="text-slate-600">' +
+              (payout !== null ? '수령액 ' + (item.actualPayout !== null && item.actualPayout !== undefined && item.actualPayout !== '' ? '(확정) ' : '(예상) ') + '¥' + payout.toLocaleString() : '수령액 —') +
+              (profit !== null ? ' · <span class="font-semibold text-violet-700">실이익 ¥' + profit.toLocaleString() + '</span>' : ' · 실이익 — (원가 미입력)') +
+            '</p>' +
+            (item.memo ? '<p class="text-slate-400">' + escapeHtml(item.memo) + '</p>' : '') +
+            '<div class="flex items-center gap-2 pt-0.5">' +
+              '<label class="text-slate-500">상태</label>' +
+              '<select data-status-sell="' + item.id + '" class="rounded-lg border border-slate-200 px-2 py-1 text-xs bg-white">' +
+                Object.keys(SELL_STATUS_LABELS).map(s => '<option value="' + s + '"' + (item.status === s ? ' selected' : '') + '>' + SELL_STATUS_LABELS[s] + '</option>').join('') +
+              '</select>' +
+            '</div>';
+          listEl.appendChild(row);
+        });
+        listEl.querySelectorAll('[data-del-sell]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            markUserData();
+            state.sellItems = state.sellItems.filter(x => x.id !== btn.dataset.delSell);
+            saveState();
+            renderSellRecords();
+            showToast('판매 기록을 삭제했습니다.');
+          });
+        });
+        listEl.querySelectorAll('[data-status-sell]').forEach(sel => {
+          sel.addEventListener('change', () => {
+            const item = state.sellItems.find(x => x.id === sel.dataset.statusSell);
+            if (!item) return;
+            markUserData();
+            item.status = sel.value;
+            if (item.status === 'done') {
+              if (!item.soldDate) item.soldDate = todayStr();
+              if (!Number(item.soldPrice)) item.soldPrice = Number(item.listPrice) || 0;
+            }
+            saveState();
+            renderSellRecords();
+            showToast('상태를 ' + SELL_STATUS_LABELS[item.status] + '(으)로 바꿨습니다.');
+          });
+        });
+      }
+
+      function renderSell() {
+        renderSellCompare();
+        renderSellListing(false);
+        renderSellRecords();
+      }
+
+      // 배송 프리셋 select 채우기 (1회)
+      (function fillSellPresets() {
+        const sel = document.getElementById('sellCalcPreset');
+        const direct = document.createElement('option');
+        direct.value = '';
+        direct.textContent = '직접 입력';
+        sel.appendChild(direct);
+        let lastGroup = null, groupEl = null;
+        SELL_SHIPPING_PRESETS.forEach(p => {
+          if (p.group !== lastGroup) {
+            groupEl = document.createElement('optgroup');
+            groupEl.label = p.group;
+            sel.appendChild(groupEl);
+            lastGroup = p.group;
+          }
+          const opt = document.createElement('option');
+          opt.value = String(p.fee);
+          opt.textContent = p.label + ' ¥' + p.fee.toLocaleString();
+          groupEl.appendChild(opt);
+        });
+      })();
+
+      document.getElementById('sellCalcPreset').addEventListener('change', e => {
+        if (e.target.value !== '') {
+          document.getElementById('sellCalcShip').value = e.target.value;
+          renderSellCompare();
+        }
+      });
+      ['sellCalcPrice', 'sellCalcShip', 'sellCalcPack'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderSellCompare);
+      });
+      document.getElementById('sellCalcShipBySeller').addEventListener('change', renderSellCompare);
+      document.getElementById('sellRakumaRate').addEventListener('input', e => {
+        const v = parseFloat(e.target.value);
+        state.sellRakumaRate = v > 0 ? v : 10;
+        saveState();
+        renderSellCompare();
+        renderSellRecords();
+      });
+
+      ['sellFName', 'sellFBrand', 'sellFModel', 'sellFSpecs', 'sellFOperation', 'sellFFlaws', 'sellFAccessories', 'sellFShipNote'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => renderSellListing(false));
+      });
+      ['sellFCondition', 'sellFChannel'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => renderSellListing(false));
+      });
+      document.getElementById('sellGenDesc').addEventListener('input', () => {
+        sellDescEdited = true;
+        renderSellListing(false);
+      });
+      document.getElementById('btnSellRegen').addEventListener('click', () => {
+        renderSellListing(true);
+        showToast('문안을 다시 생성했습니다.');
+      });
+
+      function copySellText(text, okMsg) {
+        const done = () => showToast(okMsg);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(() => {
+            showToast('복사에 실패했습니다. 길게 눌러 직접 복사해 주세요.');
+          });
+        } else {
+          showToast('이 브라우저에서는 자동 복사가 지원되지 않습니다.');
+        }
+      }
+      document.getElementById('btnSellCopyTitle').addEventListener('click', () => {
+        copySellText(document.getElementById('sellGenTitle').value, '제목을 복사했습니다.');
+      });
+      document.getElementById('btnSellCopyDesc').addEventListener('click', () => {
+        copySellText(document.getElementById('sellGenDesc').value, '설명문을 복사했습니다.');
+      });
+      document.getElementById('btnSellToRecord').addEventListener('click', () => {
+        const f = sellListingFields();
+        document.getElementById('sellIName').value = f.name;
+        document.getElementById('sellIBrand').value = f.brand;
+        document.getElementById('sellIModel').value = f.model;
+        document.getElementById('sellICondition').value = f.condition;
+        document.getElementById('sellIChannel').value = f.channel;
+        document.getElementById('sellIStatus').value = 'draft';
+        document.getElementById('sellIName').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showToast('문안 내용을 판매 기록 폼에 채웠습니다. 출품가를 넣고 등록하세요.');
+      });
+
+      document.getElementById('sellItemForm').addEventListener('submit', e => {
+        e.preventDefault();
+        markUserData();
+        const costRaw = document.getElementById('sellICost').value;
+        const soldRaw = document.getElementById('sellISoldPrice').value;
+        const payoutRaw = document.getElementById('sellIActualPayout').value;
+        state.sellItems.push({
+          id: 's_' + Date.now(),
+          name: document.getElementById('sellIName').value.trim(),
+          brand: document.getElementById('sellIBrand').value.trim(),
+          model: document.getElementById('sellIModel').value.trim(),
+          condition: document.getElementById('sellICondition').value,
+          costPrice: costRaw === '' ? null : (parseInt(costRaw, 10) || 0),
+          listPrice: parseInt(document.getElementById('sellIListPrice').value, 10) || 0,
+          channel: document.getElementById('sellIChannel').value,
+          shippingFee: parseInt(document.getElementById('sellIShip').value, 10) || 0,
+          shippingBySeller: document.getElementById('sellIShipBySeller').checked,
+          packingFee: parseInt(document.getElementById('sellIPack').value, 10) || 0,
+          status: document.getElementById('sellIStatus').value,
+          soldPrice: soldRaw === '' ? null : (parseInt(soldRaw, 10) || 0),
+          soldDate: document.getElementById('sellISoldDate').value || '',
+          actualPayout: payoutRaw === '' ? null : (parseInt(payoutRaw, 10) || 0),
+          memo: document.getElementById('sellIMemo').value.trim(),
+          createdAt: todayStr()
+        });
+        saveState();
+        e.target.reset();
+        document.getElementById('sellIShipBySeller').checked = true;
+        renderSellRecords();
+        showToast('판매 기록을 추가했습니다.');
+      });
+
+      document.getElementById('sellMonth').addEventListener('change', renderSellRecords);
+
+      document.getElementById('btnExportSell').addEventListener('click', () => {
+        const rows = [['상품명', '브랜드', '형번', '상태', '원가(JPY)', '출품가(JPY)', '채널', '배송비(JPY)', '배송 판매자부담', '포장비(JPY)', '진행상태', '실판매가(JPY)', '판매일', '판매 수수료(JPY)', '수령액(JPY)', '실이익(JPY)', '실제 정산액(JPY)', '메모', '등록일']];
+        state.sellItems.forEach(i => {
+          const payout = sellItemPayout(i, sellRakumaRate());
+          const profit = sellItemProfit(i, sellRakumaRate());
+          rows.push([
+            i.name, i.brand || '', i.model || '', i.condition || '',
+            sellHasCost(i) ? Number(i.costPrice) || 0 : '',
+            Number(i.listPrice) || 0,
+            SELL_CHANNELS[i.channel].label,
+            Number(i.shippingFee) || 0,
+            i.shippingBySeller ? 'Y' : 'N',
+            Number(i.packingFee) || 0,
+            SELL_STATUS_LABELS[i.status] || i.status,
+            Number(i.soldPrice) || 0,
+            i.soldDate || '',
+            Number(i.soldPrice) > 0 ? sellFee(i.channel, Number(i.soldPrice) || 0, sellRakumaRate()) : '',
+            payout !== null ? payout : '',
+            profit !== null ? profit : '',
+            (i.actualPayout !== null && i.actualPayout !== undefined && i.actualPayout !== '') ? Number(i.actualPayout) || 0 : '',
+            i.memo || '',
+            i.createdAt || ''
+          ]);
+        });
+        downloadCsv('sellhelper_jp_' + todayStr().slice(0, 7) + '.csv', rows);
       });
 
 
