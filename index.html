@@ -1607,19 +1607,40 @@
       // =========================================================
       // APP 3: SAFEBITE JP
       // =========================================================
+      // 사전 정밀화 (v3.13, 교차검증 확정 설계 2026-12-08): protect 구간은 제외 마스킹에서 보호되고,
+      // 제외는 항목별로만 적용된다. 乳酸菌飲料·卵殻カルシウム은 미검출 방지를 위해 검출 유지가 확정된 케이스.
       const ALLERGEN_DICT = [
-        { id: 'egg', label: '난류 (卵)', terms: ['卵', '玉子', '卵白', '卵黄', 'マヨネーズ'], exclude: ['卵殻'] },
-        { id: 'milk', label: '유제품 (乳)', terms: ['乳', '牛乳', 'チーズ', 'バター', 'クリーム', '脱脂粉乳', 'ホエイ'], exclude: ['乳酸菌', '乳酸'] },
+        { id: 'egg', label: '난류 (卵)', terms: ['卵', '玉子', '卵白', '卵黄', 'マヨネーズ', '卵殻カルシウム', '卵殻膜'], exclude: ['卵殻焼成カルシウム', '魚卵', 'たら卵', 'さけ卵', 'すけとうだら卵', 'ます卵'] },
+        { id: 'milk', label: '유제품 (乳)', terms: ['乳', '牛乳', 'チーズ', 'バター', 'クリーム', '脱脂粉乳', 'ホエイ', 'ミルク', '乳酸菌飲料', 'カゼイン'], protect: ['乳酸菌飲料', '乳製品乳酸菌飲料'], exclude: ['豆乳', '乳化剤', '乳化油脂', '乳酸菌', '乳酸', 'ココナッツミルク', 'ココナツミルク', 'アーモンドミルク', 'オーツミルク', 'オートミルク', 'ライスミルク', 'マカダミアミルク', 'マカダミアナッツミルク', 'ソイミルク', 'カシューナッツミルク', 'カシューミルク', 'ピスタチオミルク', 'ヘーゼルナッツミルク', 'くるみミルク', 'ヘンプミルク', 'ヤシ乳', 'ココアバター', 'カカオバター', 'シアバター', 'ピーナッツバター', '乳清焼成カルシウム'] },
         { id: 'wheat', label: '밀 (小麦)', terms: ['小麦', '小麦粉', 'グルテン', 'パン粉'] },
         { id: 'peanut', label: '땅콩 (落花生)', terms: ['落花生', 'ピーナッツ'] },
-        { id: 'buckwheat', label: '메밀 (そば)', terms: ['そば', '蕎麦'] },
-        { id: 'shrimp', label: '새우 (えび)', terms: ['えび', 'エビ', '海老'] },
+        { id: 'buckwheat', label: '메밀 (そば)', terms: ['そば', '蕎麦', 'そば粉', '蕎麦粉'], exclude: ['焼きそば', '中華そば', '沖縄そば', '支那そば'] },
+        { id: 'shrimp', label: '새우 (えび)', terms: ['えび', 'エビ', '海老'], exclude: ['えび芋', 'えびすかぼちゃ'] },
         { id: 'crab', label: '게 (かに)', terms: ['かに', 'カニ', '蟹'] },
         { id: 'walnut', label: '호두 (くるみ)', terms: ['くるみ', 'クルミ', '胡桃'] },
-        { id: 'soy', label: '대두 (大豆)', terms: ['大豆', 'しょうゆ', '醤油', 'みそ', '豆腐', 'きな粉'] },
+        { id: 'soy', label: '대두 (大豆)', terms: ['大豆', '豆乳', 'しょうゆ', '醤油', 'みそ', '豆腐', 'きな粉'] },
         { id: 'pork', label: '돼지고기 (豚肉)', terms: ['豚肉', 'ポーク', 'ラード', 'ゼラチン', 'ハム', 'ベーコン'] },
         { id: 'alcohol', label: '알코올 (酒精)', terms: ['酒精', 'アルコール', 'みりん', '清酒', '洋酒', 'ワイン'] }
       ];
+
+      // 성분 텍스트 정규화 (OCR 대응: NFKC 통일 + 공백 제거) 후 항목별 보호→제외 마스킹→매칭
+      function scanAllergens(rawText, selectedIds) {
+        const norm = (rawText || '').normalize('NFKC').replace(/\s+/g, '');
+        const hits = [];
+        const matchedTerms = [];
+        ALLERGEN_DICT.filter(a => selectedIds.includes(a.id)).forEach(def => {
+          let scanText = norm;
+          (def.protect || []).forEach((p, i) => { scanText = scanText.split(p).join('\u0001' + i + '\u0002'); });
+          (def.exclude || []).forEach(ex => { scanText = scanText.split(ex).join('＊'.repeat(ex.length)); });
+          (def.protect || []).forEach((p, i) => { scanText = scanText.split('\u0001' + i + '\u0002').join(p); });
+          const found = def.terms.filter(t => scanText.includes(t));
+          if (found.length > 0) {
+            hits.push({ id: def.id, label: def.label, terms: found });
+            found.forEach(t => matchedTerms.push(t));
+          }
+        });
+        return { norm, hits, matchedTerms };
+      }
 
       const SAMPLE_PRODUCTS = [
         { name: '로손 카라아게쿤', text: '原材料名：鶏肉（タイ産）、小麦粉、植物油脂、でん粉、食塩、砂糖、卵白粉、脱脂粉乳、しょうゆ（大豆・小麦を含む）、香辛料、ポークエキス／加工デンプン' },
@@ -1680,25 +1701,16 @@
         state.allergenText = text;
         saveState();
 
-        const hits = [];
         const activeDefs = ALLERGEN_DICT.filter(a => state.selectedAllergens.includes(a.id));
-        const allMatchedTerms = [];
+        const scan = scanAllergens(text, state.selectedAllergens);
+        const hits = scan.hits;
 
-        activeDefs.forEach(def => {
-          const scanText = def.exclude ? def.exclude.reduce((t, ex) => t.split(ex).join('＊'.repeat(ex.length)), text) : text;
-          const found = def.terms.filter(t => scanText.includes(t));
-          if (found.length > 0) {
-            hits.push({ label: def.label, terms: found });
-            found.forEach(t => allMatchedTerms.push(t));
-          }
-        });
-
-        let highlighted = escapeHtml(text || '분석할 일본어 원재료 텍스트를 입력하세요.');
-        const uniqueTerms = [...new Set(allMatchedTerms)].sort((a, b) => b.length - a.length);
-        uniqueTerms.forEach(term => {
-          const safeTerm = escapeHtml(term);
-          highlighted = highlighted.split(safeTerm).join('<mark class="allergen-hit">' + safeTerm + '</mark>');
-        });
+        let highlighted = escapeHtml(scan.norm || '분석할 일본어 원재료 텍스트를 입력하세요.');
+        const uniqueTerms = [...new Set(scan.matchedTerms)].sort((a, b) => b.length - a.length);
+        if (uniqueTerms.length > 0) {
+          const pattern = uniqueTerms.map(t => escapeHtml(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+          highlighted = highlighted.replace(new RegExp(pattern, 'g'), m => '<mark class="allergen-hit">' + m + '</mark>');
+        }
         document.getElementById('alHighlightBox').innerHTML = highlighted;
 
         const card = document.getElementById('alVerdictCard');
