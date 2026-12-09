@@ -99,7 +99,7 @@
 
     <!-- Desktop Sidebar -->
     <aside class="desktop-sidebar hidden md:flex md:flex-col w-64 shrink-0 bg-white border-r border-slate-200 p-4 gap-1.5">
-      <p class="px-3 py-1.5 text-xs font-semibold text-slate-400 uppercase tracking-wider">6개 수익형 MVP</p>
+      <p class="px-3 py-1.5 text-xs font-semibold text-slate-400 uppercase tracking-wider">7개 수익형 MVP</p>
       <button data-app="hamucare" type="button" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition">
         <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0"><i data-lucide="heart-pulse" class="w-4 h-4"></i></span>
         <span class="min-w-0">
@@ -140,6 +140,14 @@
         <span class="min-w-0">
           <span class="block font-semibold text-slate-900 truncate">6. SellHelper JP</span>
           <span class="block text-xs text-slate-500 truncate">중고 판매·순수익·출품 문안</span>
+        </span>
+      </button>
+
+      <button data-app="passmock" type="button" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition">
+        <span class="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center shrink-0"><i data-lucide="file-check-2" class="w-4 h-4"></i></span>
+        <span class="min-w-0">
+          <span class="block font-semibold text-slate-900 truncate">7. PassMock</span>
+          <span class="block text-xs text-slate-500 truncate">TOPIK·JLPT 실전 모의 연습</span>
         </span>
       </button>
 
@@ -1019,6 +1027,85 @@
         </div>
       </section>
 
+      <!-- ============================================================ -->
+      <!-- APP 7: PASSMOCK (TOPIK·JLPT 실전 모의시험 연습)              -->
+      <!-- ============================================================ -->
+      <section id="view-passmock" class="app-view hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-full">MVP 7 · 시험 대비 연습</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">PassMock — TOPIK·JLPT 실전 모의 연습</h2>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-2">이용 안내</h3>
+          <ul class="space-y-1.5 text-xs text-slate-600 leading-relaxed list-disc pl-4">
+            <li>TOPIK 세트는 <strong>TOPIK I PBT(지필시험)</strong> 기준입니다. 인터넷시험(IBT)과는 구성·배점이 다릅니다.</li>
+            <li>v1에서는 읽기·어휘·문법 영역만 제공합니다. 듣기(TOPIK)·청해(JLPT)는 포함되어 있지 않으며 추후 추가 예정입니다.</li>
+            <li>JLPT 문항 수는 <strong>약 ○문항</strong>으로 표기합니다. 공식 시험은 회차별로 문항 수가 변동될 수 있습니다.</li>
+            <li>모든 문항은 시험 유형·난이도를 참고해 자체 제작한 연습 문제입니다.</li>
+            <li>PassMock은 독립 제작한 시험 대비 앱이며, 국립국제교육원·일본국제교류기금·일본국제교육지원협회와 제휴 또는 승인 관계가 없습니다.</li>
+          </ul>
+        </div>
+
+        <!-- 홈: 세트 선택 + 오답노트 + 응시 이력 -->
+        <div id="pmHome" class="space-y-5">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 mb-3">시험·과목 선택</h3>
+            <div id="pmSetList" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <h3 class="text-sm font-bold text-slate-900 mb-1">응시 이력</h3>
+            <p class="text-[11px] text-slate-400 mb-2">연습 지표는 정답률을 100점으로 환산한 연습용 수치이며, 공식 시험 점수와 직접 비교할 수 없습니다.</p>
+            <div id="pmHistory"></div>
+          </div>
+        </div>
+
+        <!-- 풀이 화면 -->
+        <div id="pmExam" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <p id="pmExamTitle" class="text-sm font-bold text-slate-900"></p>
+                <p id="pmProgress" class="text-xs text-slate-500"></p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-sm font-bold tabular-nums"><i data-lucide="timer" class="w-4 h-4"></i><span id="pmTimer">--:--</span></span>
+                <button id="pmQuitBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">중단</button>
+              </div>
+            </div>
+            <div id="pmPassage" class="hidden whitespace-pre-line rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-800 leading-relaxed mb-4"></div>
+            <p id="pmQuestion" class="whitespace-pre-line text-base font-semibold text-slate-900 leading-relaxed mb-4"></p>
+            <div id="pmChoices" class="space-y-2"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-5">
+              <button id="pmMarkBtn" type="button" class="px-3 py-2 rounded-xl bg-white border border-amber-200 text-xs font-semibold text-slate-600 hover:bg-amber-50">☆ 마킹하기</button>
+              <div class="flex gap-2">
+                <button id="pmPrevBtn" type="button" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40">이전</button>
+                <button id="pmNextBtn" type="button" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40">다음</button>
+                <button id="pmSubmitBtn" type="button" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-semibold hover:bg-sky-700">제출하기</button>
+              </div>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <p class="text-[11px] font-semibold text-slate-500 mb-2">문항 이동 (★ = 마킹한 문항)</p>
+            <div id="pmNav" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- 결과 화면 -->
+        <div id="pmResult" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <h3 class="text-sm font-bold text-slate-900 mb-4">영역별 연습 결과</h3>
+            <div id="pmResultBody"></div>
+            <div class="flex flex-wrap gap-2 mt-2">
+              <button id="pmRetryWrongBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700">오답만 다시 풀기</button>
+              <button id="pmBackHomeBtn" type="button" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">시험 선택으로 돌아가기</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </main>
 
     <!-- Mobile Bottom Navigation -->
@@ -1040,6 +1127,9 @@
       </button>
       <button data-app="sell" type="button" class="mob-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500">
         <i data-lucide="store" class="w-4 h-4"></i><span>판매</span>
+      </button>
+      <button data-app="passmock" type="button" class="mob-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500">
+        <i data-lucide="file-check-2" class="w-4 h-4"></i><span>모의고사</span>
       </button>
     </nav>
   </div>
@@ -1096,7 +1186,9 @@
           sellItems: [
             { id: 's1', name: '무인양품 아로마 디퓨저', brand: '無印良品', model: 'MJ-ADB1', condition: '未使用に近い', costPrice: 1500, listPrice: 3980, channel: 'mercari', shippingFee: 210, shippingBySeller: true, packingFee: 50, status: 'done', soldPrice: 3980, soldDate: '2026-11-30', actualPayout: null, memo: '샘플 기록입니다', createdAt: '2026-11-28' },
             { id: 's2', name: '닌텐도 스위치 프로 컨트롤러', brand: 'Nintendo', model: 'HAC-A-FSSKA', condition: '目立った傷や汚れなし', costPrice: null, listPrice: 5500, channel: 'rakuma', shippingFee: 200, shippingBySeller: true, packingFee: 0, status: 'listed', soldPrice: null, soldDate: '', actualPayout: null, memo: '', createdAt: '2026-12-05' }
-          ]
+          ],
+          passmockResults: [],
+          passmockWrong: []
         };
       }
 
@@ -1198,6 +1290,8 @@
         if (appId === 'taxsnap') renderTax();
         if (appId === 'passloop') renderPassLoop();
         if (appId === 'sell') renderSell();
+        if (appId === 'passmock') renderPassMock();
+        if (appId !== 'passmock') pmStopTimer();
       }
 
       document.querySelectorAll('.nav-btn, .mob-btn').forEach(btn => {
@@ -1221,7 +1315,7 @@
         saveState();
         currentCardIdx = 0;
         switchApp(state.activeApp);
-        showToast('6개 앱 샘플 데이터를 초기 상태로 복원했습니다.');
+        showToast('7개 앱 샘플 데이터를 초기 상태로 복원했습니다.');
       });
 
       document.getElementById('btnClearSeed').addEventListener('click', () => {
@@ -1231,6 +1325,8 @@
         state.taxItems = [];
         state.passCards = [];
         state.sellItems = [];
+        state.passmockResults = [];
+        state.passmockWrong = [];
         state.selectedAllergens = [];
         state.allergenText = '';
         state.passReviewedToday = 0;
@@ -2958,6 +3054,451 @@
         downloadCsv('sellhelper_jp_' + todayStr().slice(0, 7) + '.csv', rows);
       });
 
+
+      // =========================================================
+      // APP 7: PASSMOCK (TOPIK·JLPT 실전 모의시험 연습)
+      // =========================================================
+      // 확정 설계 v1.0 (2026-12-09, files/passmock-design.md):
+      // - 문항은 전부 자체 제작 (기출·공식 샘플 복사 금지, 유형·난이도만 모방)
+      // - TOPIK I PBT 읽기 40문항·60분, 배점 2점×20 + 3점×20 = 100점 분포 모방, 해설 영어
+      // - JLPT N5 언어지식(문자·어휘) 21문항·20분 + 언어지식(문법)·독해 22문항·40분 (과목 분리), 해설 한국어
+      // - 결과는 정답 수·정답률·연습 지표만 표시. 총점·합격·급수 판정 표시 금지.
+      //   TOPIK 배점 환산은 「연습 환산 점수 (참고치)」로만 병기.
+      const PASSMOCK_SETS = [
+        {
+          id: 'topik-read',
+          exam: 'TOPIK I',
+          title: 'TOPIK I PBT 읽기',
+          desc: '읽기 40문항 · 60분 · TOPIK I PBT(지필시험) 기준',
+          minutes: 60,
+          weighted: true,
+          questions: [
+            { q: '저는 매일 아침 일곱 시에 ( ).', c: ['일어납니다', '자릅니다', '빌립니다', '닫습니다'], a: 0, pts: 2, e: '“일어나다” means “to get up.” With a morning time expression (아침 일곱 시), getting up is the natural action.' },
+            { q: '배가 고파서 ( )을 먹었어요.', c: ['빵', '물', '책상', '의자'], a: 0, pts: 2, e: '“배가 고프다” means “to be hungry,” so a food item (빵, bread) fits. 물 is something you drink, not eat.' },
+            { q: '저는 어제 친구를 ( ) 영화를 봤어요.', c: ['만나서', '만나면', '만나지만', '만나고 싶다'], a: 0, pts: 2, e: '“-아서/어서” connects actions in sequence: “I met my friend and (then) watched a movie.” 만나면 would mean “if I meet,” which does not fit.' },
+            { q: '이 옷은 너무 ( ). 다른 옷을 보여 주세요.', c: ['비싸요', '싸요', '멀어요', '가까워요'], a: 0, pts: 2, e: 'Asking to see a different item implies this one is too expensive (비싸다). 멀다/가깝다 describe distance, not clothes.' },
+            { q: '저는 한국말을 잘 ( ). 아직 초보예요.', c: ['못해요', '해요', '많아요', '좋아요'], a: 0, pts: 2, e: '“아직 초보예요” (I am still a beginner) requires the negative ability form: “잘 못해요” = “I cannot speak well yet.”' },
+            { q: '주말에 보통 집에서 ( ).', c: ['쉬어요', '시험해요', '출근해요', '졸업해요'], a: 0, pts: 2, e: '“쉬다” means “to rest.” Resting at home on the weekend is the natural choice; 출근하다 (to go to work) conflicts with 집에서.' },
+            { q: '가: 내일 몇 시에 만날까요?\n나: 오후 세 시 ( ) 어때요?', c: ['쯤', '부터', '까지', '마다'], a: 0, pts: 2, e: '“쯤” means “around/about”: “How about around 3 p.m.?” 부터/까지 mark start and end points, and 마다 means “every.”' },
+            { q: '이 약은 식사 ( )에 드세요.', c: ['나중', '후', '사이', '앞'], a: 1, pts: 2, e: '“식사 후” means “after a meal.” Medicine instructions commonly use 식후 (after meals).' },
+            { q: '저는 매일 지하철( ) 회사에 가요.', c: ['로', '에게', '부터', '에서만'], a: 0, pts: 2, e: 'The particle “-(으)로” marks a means of transportation: 지하철로 = “by subway.”' },
+            { q: '방이 너무 ( ). 창문을 열까요?', c: ['더워요', '추워요', '시끄러워요', '조용해요'], a: 0, pts: 2, e: 'Suggesting opening the window means the room is hot (덥다). If it were noisy, you would close the window instead.' },
+            { p: '[ 도서관 안내 ]\n이 도서관은 평일 오전 9시부터 오후 6시까지 엽니다. 토요일은 오후 1시까지 열고, 일요일은 쉽니다.', q: '이 안내문의 내용과 같은 것은 무엇입니까?', c: ['도서관은 일요일에도 엽니다.', '토요일은 오후 한 시까지 엽니다.', '평일은 오후 아홉 시까지 엽니다.', '도서관은 매일 쉽니다.'], a: 1, pts: 2, e: 'The notice says Saturday hours end at 1 p.m. (오후 1시까지). The library is closed on Sundays, and weekday hours end at 6 p.m., not 9 p.m.' },
+            { p: '[ 카페 봄 새 메뉴 ]\n유자차와 대추차가 새로 나왔습니다. 겨울 동안 (12월부터 2월까지) 모든 차는 500원 할인합니다.', q: '이 안내문의 내용과 같은 것은 무엇입니까?', c: ['여름에 차를 할인합니다.', '유자차는 새 메뉴입니다.', '대추차는 없습니다.', '할인은 일 년 내내 합니다.'], a: 1, pts: 2, e: 'The notice introduces 유자차 (yuja tea) and 대추차 (jujube tea) as new items. The discount applies only in winter, December to February.' },
+            { p: '민수 씨, 오늘 회의가 세 시에서 네 시로 바뀌었어요. 회의 자료는 제가 가져갈게요. — 지영', q: '지영 씨는 왜 민수 씨에게 메시지를 보냈습니까?', c: ['회의를 취소하려고', '회의 시간이 바뀐 것을 알려 주려고', '자료를 빌리려고', '점심을 같이 먹으려고'], a: 1, pts: 2, e: 'The message says the meeting time changed from 3 to 4 o’clock. Its purpose is to let Min-su know about the change.' },
+            { p: '[ 수영장 수업 시간표 ]\n어린이반: 화요일·목요일 오후 4시\n어른반: 월요일·수요일·금요일 오전 10시\n주말반: 토요일 오전 11시', q: '어른반 수업이 있는 요일은 언제입니까?', c: ['화요일과 목요일', '월요일, 수요일, 금요일', '토요일', '일요일'], a: 1, pts: 2, e: 'According to the table, the adult class (어른반) meets on Monday, Wednesday, and Friday at 10 a.m.' },
+            { p: '저는 아침마다 공원에서 운동을 합니다. 공원은 집에서 가깝고 공기가 좋습니다. 운동을 한 후에는 기분이 아주 좋습니다.', q: '이 사람이 아침에 공원에 가는 이유는 무엇입니까?', c: ['공원에서 일하기 때문에', '운동을 하기 위해서', '친구를 만나기 위해서', '책을 읽기 위해서'], a: 1, pts: 2, e: 'The writer says “저는 아침마다 공원에서 운동을 합니다” — he goes to the park every morning to exercise.' },
+            { p: '[ 치과 안내 ]\n진료 시간: 오전 10시 ~ 오후 7시\n점심시간 (오후 1시 ~ 2시)에는 진료를 하지 않습니다. 예약은 전화로 해 주세요.', q: '오후 한 시 반에 이 병원에 가면 어떻게 됩니까?', c: ['진료를 받을 수 있다', '점심시간이라 진료를 받을 수 없다', '예약을 할 수 없다', '병원이 문을 닫았다'], a: 1, pts: 2, e: '1:30 p.m. falls inside the lunch break (1–2 p.m.), when the clinic gives no treatment. The clinic itself is still open.' },
+            { p: '[ 내일 날씨 ]\n내일은 오전에 비가 오겠습니다. 오후부터는 맑아지겠지만 바람이 강하게 불겠습니다. 외출할 때는 우산을 꼭 가져가세요.', q: '내일 오후의 날씨는 어떻습니까?', c: ['비가 많이 옵니다.', '맑지만 바람이 강합니다.', '눈이 옵니다.', '덥고 습합니다.'], a: 1, pts: 2, e: 'From the afternoon it will clear up (맑아지겠지만), but the wind will blow strongly (바람이 강하게 불겠습니다).' },
+            { p: '수진 씨, 미안해요. 오늘 회사 일이 늦게 끝나서 약속 시간에 늦을 것 같아요. 30분쯤 늦을 거예요. 먼저 카페에 들어가서 기다려 주세요. — 현우', q: '현우 씨는 왜 늦습니까?', c: ['차가 막혀서', '회사 일이 늦게 끝나서', '몸이 아파서', '길을 잃어서'], a: 1, pts: 2, e: 'He says his work at the company will finish late (회사 일이 늦게 끝나서), so he will be about 30 minutes late.' },
+            { p: '[ 백화점 세일 안내 ]\n이번 주 금요일부터 일요일까지 겨울 옷을 30% 할인합니다. 단, 식품 매장은 세일에서 제외됩니다.', q: '이 안내문의 내용과 다른 것은 무엇입니까?', c: ['세일은 3일 동안 합니다.', '겨울 옷을 할인합니다.', '식품도 할인합니다.', '일요일에도 세일을 합니다.'], a: 2, pts: 2, e: 'The notice says the food floor is excluded from the sale (식품 매장은 세일에서 제외됩니다), so “식품도 할인합니다” is the statement that differs.' },
+            { p: '제 취미는 사진 찍기입니다. 주말마다 카메라를 들고 산이나 바다에 갑니다. 찍은 사진은 블로그에 올립니다.', q: '이 사람은 주말에 보통 무엇을 합니까?', c: ['집에서 쉽니다.', '사진을 찍으러 나갑니다.', '블로그 글을 읽습니다.', '카메라를 삽니다.'], a: 1, pts: 2, e: 'Every weekend he takes his camera to the mountains or the sea to take photos, then posts them on his blog.' }
+            ,
+            { p: '한국에는 사계절이 있습니다. 봄에는 날씨가 따뜻하고 꽃이 많이 핍니다. 여름은 덥고 비가 자주 옵니다. 가을에는 하늘이 높고 맑아서 여행하기에 좋습니다. 겨울은 춥고 눈이 옵니다. 저는 그중에서 가을을 제일 좋아합니다. 단풍이 아름답고 과일도 맛있기 때문입니다.', q: '이 글의 내용과 같은 것은 무엇입니까?', c: ['여름에는 눈이 옵니다.', '가을은 여행하기에 좋습니다.', '봄에는 비가 자주 옵니다.', '겨울에는 꽃이 핍니다.'], a: 1, pts: 3, e: 'The text says autumn has high, clear skies, making it good for travel (여행하기에 좋습니다). Snow belongs to winter and frequent rain to summer.' },
+            { p: '한국에는 사계절이 있습니다. 봄에는 날씨가 따뜻하고 꽃이 많이 핍니다. 여름은 덥고 비가 자주 옵니다. 가을에는 하늘이 높고 맑아서 여행하기에 좋습니다. 겨울은 춥고 눈이 옵니다. 저는 그중에서 가을을 제일 좋아합니다. 단풍이 아름답고 과일도 맛있기 때문입니다.', q: '글쓴이가 가을을 좋아하는 이유는 무엇입니까?', c: ['날씨가 덥기 때문에', '단풍이 아름답고 과일이 맛있기 때문에', '눈이 오기 때문에', '비가 자주 오기 때문에'], a: 1, pts: 3, e: 'The final sentence gives the reason directly: beautiful autumn foliage (단풍) and delicious fruit.' },
+            { p: '저는 회사원입니다. 아침 여섯 시 반에 일어나서 회사에 갑니다. 회사에서는 컴퓨터로 일을 합니다. 점심시간에는 동료들과 식당에서 밥을 먹습니다. 일을 마친 후에는 헬스장에 가서 한 시간 동안 운동을 합니다. 저녁에는 집에서 책을 읽거나 음악을 듣습니다.', q: '이 사람은 저녁에 무엇을 합니까?', c: ['헬스장에 갑니다.', '책을 읽거나 음악을 듣습니다.', '동료와 밥을 먹습니다.', '컴퓨터로 일합니다.'], a: 1, pts: 3, e: 'In the evening (저녁에는) he reads books or listens to music at home. The gym visit happens right after work, and lunch with colleagues is at midday.' },
+            { p: '저는 회사원입니다. 아침 여섯 시 반에 일어나서 회사에 갑니다. 회사에서는 컴퓨터로 일을 합니다. 점심시간에는 동료들과 식당에서 밥을 먹습니다. 일을 마친 후에는 헬스장에 가서 한 시간 동안 운동을 합니다. 저녁에는 집에서 책을 읽거나 음악을 듣습니다.', q: '이 글의 내용과 다른 것은 무엇입니까?', c: ['아침 여섯 시 반에 일어납니다.', '점심은 동료와 먹습니다.', '운동은 아침에 합니다.', '회사에서 컴퓨터로 일합니다.'], a: 2, pts: 3, e: 'He exercises after finishing work (일을 마친 후에), not in the morning. The other three statements all match the text.' },
+            { p: '지난 주말에 친구와 서울에 갔습니다. 먼저 경복궁에 가서 한복을 입고 사진을 찍었습니다. 점심에는 인사동에서 비빔밥을 먹었습니다. 오후에는 한강 공원에서 자전거를 탔습니다. 날씨가 좋아서 기분이 좋았습니다. 다음에는 가족과 함께 다시 가고 싶습니다.', q: '이 사람은 점심에 무엇을 먹었습니까?', c: ['김밥', '비빔밥', '불고기', '냉면'], a: 1, pts: 3, e: 'The text says “점심에는 인사동에서 비빔밥을 먹었습니다” — bibimbap in Insa-dong at lunch.' },
+            { p: '지난 주말에 친구와 서울에 갔습니다. 먼저 경복궁에 가서 한복을 입고 사진을 찍었습니다. 점심에는 인사동에서 비빔밥을 먹었습니다. 오후에는 한강 공원에서 자전거를 탔습니다. 날씨가 좋아서 기분이 좋았습니다. 다음에는 가족과 함께 다시 가고 싶습니다.', q: '이 글의 중심 생각으로 알맞은 것은 무엇입니까?', c: ['서울의 음식은 비쌉니다.', '서울 여행이 즐거웠습니다.', '한복은 불편합니다.', '자전거 타기는 어렵습니다.'], a: 1, pts: 3, e: 'The whole passage describes a pleasant trip: enjoyable activities, good weather, and a wish to return with family.' },
+            { p: '우리 아파트에서는 쓰레기를 종류별로 나누어 버려야 합니다. 음식물 쓰레기는 월요일과 목요일에 버리고, 플라스틱은 수요일에 버립니다. 유리병과 캔은 금요일에 버릴 수 있습니다. 규칙을 지키지 않으면 쓰레기를 가져가지 않습니다.', q: '플라스틱은 언제 버립니까?', c: ['월요일', '수요일', '목요일', '금요일'], a: 1, pts: 3, e: 'The notice states that plastic is put out on Wednesday (플라스틱은 수요일에 버립니다).' },
+            { p: '우리 아파트에서는 쓰레기를 종류별로 나누어 버려야 합니다. 음식물 쓰레기는 월요일과 목요일에 버리고, 플라스틱은 수요일에 버립니다. 유리병과 캔은 금요일에 버릴 수 있습니다. 규칙을 지키지 않으면 쓰레기를 가져가지 않습니다.', q: '이 글을 쓴 목적은 무엇입니까?', c: ['아파트를 소개하려고', '쓰레기 버리는 규칙을 알려 주려고', '이사 날짜를 정하려고', '청소 회사를 찾으려고'], a: 1, pts: 3, e: 'The text lays out the separation and collection-day rules for residents, so its purpose is to inform them of the garbage rules.' },
+            { p: '저는 6개월 전부터 한국어를 공부하고 있습니다. 처음에는 글자를 읽는 것도 어려웠습니다. 하지만 매일 조금씩 공부했더니 이제는 간단한 대화를 할 수 있습니다. 한국 드라마를 보면서 단어를 외우는 것이 재미있습니다. 내년에는 한국으로 여행을 가서 한국어로 말해 보고 싶습니다.', q: '이 사람은 어떻게 단어를 외웁니까?', c: ['사전을 보면서 외웁니다.', '한국 드라마를 보면서 외웁니다.', '노래를 들으면서 외웁니다.', '신문을 읽으면서 외웁니다.'], a: 1, pts: 3, e: 'He memorizes words while watching Korean dramas: “한국 드라마를 보면서 단어를 외우는 것이 재미있습니다.”' },
+            { p: '저는 6개월 전부터 한국어를 공부하고 있습니다. 처음에는 글자를 읽는 것도 어려웠습니다. 하지만 매일 조금씩 공부했더니 이제는 간단한 대화를 할 수 있습니다. 한국 드라마를 보면서 단어를 외우는 것이 재미있습니다. 내년에는 한국으로 여행을 가서 한국어로 말해 보고 싶습니다.', q: '이 사람의 내년 계획은 무엇입니까?', c: ['한국에서 일하는 것', '한국어 선생님이 되는 것', '한국에 여행 가서 한국어로 말해 보는 것', '한국 드라마에 나오는 것'], a: 2, pts: 3, e: 'Next year he wants to travel to Korea and try speaking Korean there (한국으로 여행을 가서 한국어로 말해 보고 싶습니다).' },
+            { p: '우리 동네에는 큰 시장이 있습니다. 이 시장에서는 싱싱한 채소와 과일을 싸게 살 수 있습니다. 시장 사람들은 친절해서 손님과 이야기를 많이 나눕니다. 저는 토요일마다 이 시장에 가서 일주일 동안 먹을 음식을 삽니다. 저희 어머니도 이 시장을 좋아하십니다.', q: '이 시장의 좋은 점이 아닌 것은 무엇입니까?', c: ['물건이 싱싱합니다.', '값이 쌉니다.', '사람들이 친절합니다.', '집에서 멉니다.'], a: 3, pts: 3, e: 'Fresh goods, low prices, and kind people are all mentioned as good points. Being far from home is never mentioned — and would not be a good point.' },
+            { p: '우리 동네에는 큰 시장이 있습니다. 이 시장에서는 싱싱한 채소와 과일을 싸게 살 수 있습니다. 시장 사람들은 친절해서 손님과 이야기를 많이 나눕니다. 저는 토요일마다 이 시장에 가서 일주일 동안 먹을 음식을 삽니다. 저희 어머니도 이 시장을 좋아하십니다.', q: '글쓴이는 언제 시장에 갑니까?', c: ['매일', '토요일마다', '일요일마다', '한 달에 한 번'], a: 1, pts: 3, e: 'He goes every Saturday (토요일마다) to buy food for the week.' },
+            { p: '서울에서 버스를 탈 때는 교통카드를 사용하는 것이 편리합니다. 카드를 단말기에 대면 요금이 자동으로 계산됩니다. 지하철로 갈아탈 때는 30분 안에 갈아타면 추가 요금을 내지 않습니다. 교통카드는 편의점이나 지하철역에서 살 수 있고 충전도 할 수 있습니다.', q: '지하철로 갈아탈 때 추가 요금을 내지 않으려면 어떻게 해야 합니까?', c: ['카드를 두 번 대야 합니다.', '30분 안에 갈아타야 합니다.', '편의점에서 충전해야 합니다.', '버스에서 내려야 합니다.'], a: 1, pts: 3, e: 'The text says transfers made within 30 minutes (30분 안에 갈아타면) carry no extra fare.' },
+            { p: '서울에서 버스를 탈 때는 교통카드를 사용하는 것이 편리합니다. 카드를 단말기에 대면 요금이 자동으로 계산됩니다. 지하철로 갈아탈 때는 30분 안에 갈아타면 추가 요금을 내지 않습니다. 교통카드는 편의점이나 지하철역에서 살 수 있고 충전도 할 수 있습니다.', q: '교통카드에 대한 설명으로 알맞은 것은 무엇입니까?', c: ['지하철역에서만 살 수 있습니다.', '편의점에서도 충전할 수 있습니다.', '갈아타면 항상 돈을 더 냅니다.', '현금으로만 요금을 냅니다.'], a: 1, pts: 3, e: 'The card can be bought and recharged at convenience stores and subway stations (편의점이나 지하철역에서 살 수 있고 충전도 할 수 있습니다).' },
+            { p: '건강을 위해서는 규칙적인 생활이 중요합니다. 매일 같은 시간에 자고 일어나는 것이 좋습니다. 아침 식사를 거르지 말고, 물을 자주 마시세요. 그리고 일주일에 세 번 이상 가벼운 운동을 하면 몸도 마음도 건강해집니다.', q: '이 글에서 권하지 않는 것은 무엇입니까?', c: ['아침 식사 하기', '물 자주 마시기', '밤늦게 자기', '가벼운 운동 하기'], a: 2, pts: 3, e: 'Staying up late contradicts the advice to keep a regular daily rhythm (매일 같은 시간에 자고 일어나는 것). The other three are all recommended.' },
+            { p: '건강을 위해서는 규칙적인 생활이 중요합니다. 매일 같은 시간에 자고 일어나는 것이 좋습니다. 아침 식사를 거르지 말고, 물을 자주 마시세요. 그리고 일주일에 세 번 이상 가벼운 운동을 하면 몸도 마음도 건강해집니다.', q: '운동은 얼마나 하는 것이 좋다고 했습니까?', c: ['매일 두 시간', '일주일에 세 번 이상', '한 달에 한 번', '주말에만'], a: 1, pts: 3, e: 'The text recommends light exercise at least three times a week (일주일에 세 번 이상 가벼운 운동).' },
+            { p: '제 친구 지민이는 요리를 아주 잘합니다. 주말마다 친구들을 집에 초대해서 맛있는 음식을 만들어 줍니다. 특히 지민이가 만드는 김치찌개는 정말 맛있습니다. 저는 지민이에게 요리법을 배우고 있습니다. 다음 달에는 제가 지민이를 초대해서 음식을 대접하려고 합니다.', q: '지민이는 주말에 무엇을 합니까?', c: ['식당에서 일합니다.', '친구들에게 음식을 만들어 줍니다.', '요리를 배웁니다.', '시장에 갑니다.'], a: 1, pts: 3, e: 'On weekends Ji-min invites friends to her home and cooks delicious food for them. It is the writer who is learning to cook.' },
+            { p: '제 친구 지민이는 요리를 아주 잘합니다. 주말마다 친구들을 집에 초대해서 맛있는 음식을 만들어 줍니다. 특히 지민이가 만드는 김치찌개는 정말 맛있습니다. 저는 지민이에게 요리법을 배우고 있습니다. 다음 달에는 제가 지민이를 초대해서 음식을 대접하려고 합니다.', q: '글쓴이의 다음 달 계획은 무엇입니까?', c: ['지민이에게 요리를 배우는 것', '지민이를 초대해서 음식을 대접하는 것', '요리 교실에 다니는 것', '김치찌개를 파는 것'], a: 1, pts: 3, e: 'Next month the writer plans to invite Ji-min over and treat her to a meal in return (제가 지민이를 초대해서 음식을 대접하려고 합니다).' },
+            { p: '[ 시립도서관 어린이 프로그램 ]\n우리 시립도서관에서는 다음 달부터 어린이를 위한 프로그램을 시작합니다. 매주 토요일 오전에는 동화책 읽어 주기가 있고, 오후에는 종이접기 수업이 있습니다. 참가비는 무료이지만, 먼저 도서관 홈페이지에서 신청해야 합니다. 신청은 이번 주 금요일까지입니다.', q: '종이접기 수업은 언제 있습니까?', c: ['토요일 오전', '토요일 오후', '금요일 오전', '일요일 오후'], a: 1, pts: 3, e: 'The paper-folding class (종이접기 수업) is on Saturday afternoon; the morning slot is storybook reading.' },
+            { p: '[ 시립도서관 어린이 프로그램 ]\n우리 시립도서관에서는 다음 달부터 어린이를 위한 프로그램을 시작합니다. 매주 토요일 오전에는 동화책 읽어 주기가 있고, 오후에는 종이접기 수업이 있습니다. 참가비는 무료이지만, 먼저 도서관 홈페이지에서 신청해야 합니다. 신청은 이번 주 금요일까지입니다.', q: '이 프로그램에 참가하려면 어떻게 해야 합니까?', c: ['도서관에 전화해야 합니다.', '홈페이지에서 먼저 신청해야 합니다.', '참가비를 내야 합니다.', '당일에 그냥 가면 됩니다.'], a: 1, pts: 3, e: 'Participation is free, but you must apply in advance on the library website (먼저 도서관 홈페이지에서 신청해야 합니다) by this Friday.' }
+          ]
+        },
+        {
+          id: 'jlpt-vocab',
+          exam: 'JLPT N5',
+          title: 'JLPT N5 언어지식 (문자·어휘)',
+          desc: '약 21문항 · 20분 · 공식 시험은 회차별 문항 수가 변동될 수 있습니다',
+          minutes: 20,
+          weighted: false,
+          questions: [
+            { q: '私は ＿＿＿ です。\n（＿＿＿の読み方）', p: '学生', c: ['がくせい', 'がくしょう', 'まなせい', 'がっせい'], a: 0, e: '「学生」는 「がくせい」라고 읽습니다. 学(がく) + 生(せい)의 음독 조합입니다.' },
+            { q: '今日は ＿＿＿ が 降ります。\n（＿＿＿の読み方）', p: '雨', c: ['う', 'あめ', 'あま', 'さめ'], a: 1, e: '「雨」의 훈독은 「あめ」입니다. “비가 내리다”는 「雨が降る」로 씁니다.' },
+            { q: '＿＿＿ で 会社へ 行きます。\n（＿＿＿の読み方）', p: '電車', c: ['てんしゃ', 'でんちゃ', 'でんしゃ', 'でんさ'], a: 2, e: '「電車」는 「でんしゃ」입니다. 電(でん) + 車(しゃ)로 읽습니다.' },
+            { q: '母は ＿＿＿ に います。\n（＿＿＿の読み方）', p: '病院', c: ['びょいん', 'びょういん', 'ぴょういん', 'びょうにん'], a: 1, e: '「病院」는 「びょういん」입니다. 院는 「いん」으로 읽습니다.' },
+            { q: '＿＿＿ 本を 買いました。\n（＿＿＿の読み方）', p: '新しい', c: ['あだらしい', 'しんしい', 'あたらじい', 'あたらしい'], a: 3, e: '「新しい」는 「あたらしい」라고 읽습니다. 新의 훈독은 「あたら」입니다.' },
+            { q: '＿＿＿ と 映画を 見ます。\n（＿＿＿の読み方）', p: '友達', c: ['ゆうたつ', 'ともだち', 'ともたち', 'ゆうだち'], a: 1, e: '「友達」는 「ともだち」입니다. 友(とも) + 達(だち)의 훈독 조합입니다.' },
+            { q: '明日は ＿＿＿ です。\n（＿＿＿の読み方）', p: '日曜日', c: ['ひようび', 'じつようび', 'にちよび', 'にちようび'], a: 3, e: '「日曜日」는 「にちようび」입니다. 요일은 「〜ようび」로 읽습니다.' },
+            { q: '＿＿＿ 十時に 会いましょう。\n（＿＿＿の読み方）', p: '午前', c: ['ごぜん', 'ごせん', 'あんぜん', 'ごぜ'], a: 0, e: '「午前」는 「ごぜん」입니다. 반대말은 「午後（ごご）」입니다.' },
+            { q: 'わたしは まいにち ＿＿＿ へ いきます。\n（＿＿＿の漢字）', p: 'がっこう', c: ['学交', '学校', '楽校', '学高'], a: 1, e: '「がっこう」는 「学校」로 씁니다. 校는 「こう」라고 읽습니다.' },
+            { q: 'きのう ＿＿＿ に あいました。\n（＿＿＿の漢字）', p: 'ともだち', c: ['友立', '有達', '友達', '友建'], a: 2, e: '「ともだち」는 「友達」로 씁니다.' },
+            { q: 'この へやは とても ＿＿＿ です。\n（＿＿＿の漢字）', p: 'しずか', c: ['晴か', '静か', '青か', '清か'], a: 1, e: '「しずか」는 「静か」로 씁니다. “조용하다”는 뜻입니다.' },
+            { q: '＿＿＿ の きっぷを かいました。\n（＿＿＿の漢字）', p: 'でんしゃ', c: ['電写', '伝車', '田車', '電車'], a: 3, e: '「でんしゃ」는 「電車」로 씁니다. 車는 「しゃ」라고 읽습니다.' },
+            { q: '朝、（ ）を 食べて 学校へ 行きます。', c: ['ごはん', 'くつ', 'かばん', 'いす'], a: 0, e: '먹는 행위의 목적어로는 음식인 「ごはん」이 맞습니다. くつ(신발)·かばん(가방)·いす(의자)는 먹을 수 없습니다.' },
+            { q: 'のどが かわきました。（ ）を 飲みたいです。', c: ['パン', '水', '本', '紙'], a: 1, e: '“마시다(飲む)”의 목적어로는 음료인 「水」가 맞습니다. パン은 먹는 것, 本·紙는 마실 수 없습니다.' },
+            { q: '寒いですから、窓を （ ）ください。', c: ['あけて', 'しめて', 'きって', 'あらって'], a: 1, e: '추우므로 창문을 “닫아(しめて)” 달라는 요청이 자연스럽습니다. あけて는 반대 의미입니다.' },
+            { q: '私は 日本語を （ ）います。', c: ['べんきょうして', 'あそんで', 'やすんで', 'およいで'], a: 0, e: '언어를 대상으로 하는 동사는 「べんきょうする(공부하다)」입니다. 日本語を勉強しています가 올바른 문장입니다.' },
+            { q: 'この 店は 安いです。でも あの 店は （ ）です。', c: ['ひろい', 'あかるい', 'たかい', 'あたらしい'], a: 2, e: '「でも(하지만)」는 앞 내용과 반대되는 말을 이끕니다. 安い(싸다)의 반대는 「たかい(비싸다)」입니다.' },
+            { q: '昨日は 天気が （ ）、散歩しました。', c: ['よかったから', 'わるかったから', 'さむかったから', 'つめたかったから'], a: 0, e: '산책을 했다는 결과로 이어지므로 “날씨가 좋았기 때문에(よかったから)”가 자연스럽습니다.' },
+            { q: 'この 部屋は 広いです。\n（広いと だいたい おなじ いみの ぶん）', c: ['この 部屋は 小さいです。', 'この 部屋は 大きいです。', 'この 部屋は 明るいです。', 'この 部屋は 近いです。'], a: 1, e: '방이 「広い(넓다)」는 것은 「大きい(크다)」와 거의 같은 의미로 말할 수 있습니다.' },
+            { q: 'これは たくさん あります。\n（たくさんと だいたい おなじ いみ）', c: ['少し', '早く', '多く', '静かに'], a: 2, e: '「たくさん」는 수량·정도가 많다는 뜻으로 「多く」와 같은 의미입니다.' },
+            { q: 'あの 人は 有名です。\n（有名と だいたい おなじ いみ）', c: ['名前を よく 知られている', '元気だ', '親切だ', '忙しい'], a: 0, e: '「有名(유명하다)」는 “이름이 잘 알려져 있다”는 뜻입니다.' }
+          ]
+        },
+        {
+          id: 'jlpt-grammar',
+          exam: 'JLPT N5',
+          title: 'JLPT N5 언어지식 (문법)·독해',
+          desc: '약 22문항 · 40분 · 공식 시험은 회차별 문항 수가 변동될 수 있습니다',
+          minutes: 40,
+          weighted: false,
+          questions: [
+            { q: '私は 毎朝 七時（ ）起きます。', c: ['に', 'を', 'へ', 'が'], a: 0, e: '구체적인 시각에는 조사 「に」를 씁니다. 七時に起きます가 올바른 표현입니다.' },
+            { q: '友達（ ）映画を 見ました。', c: ['に', 'から', 'と', 'まで'], a: 2, e: '“함께 ~한 상대”를 나타낼 때는 「と」를 씁니다. 友達と映画を見ました.' },
+            { q: 'この 本は 私（ ）です。', c: ['を', 'へ', 'に', 'の'], a: 3, e: '소유를 나타낼 때는 「の」를 씁니다. 私のです = “제 것입니다”.' },
+            { q: '駅は ここ（ ） 遠く ありません。', c: ['まで', 'から', 'に', 'を'], a: 1, e: '거리·범위의 출발점은 「から」로 나타냅니다. ここから遠くありません.' },
+            { q: '昨日は 雨（ ）、家に いました。', c: ['だ', 'だったから', 'で', 'に'], a: 1, e: '이유를 나타내는 「〜から」 앞에서는 보통체 과거형 「だった」를 씁니다. 雨だったから.' },
+            { q: '私は 歌を 歌う（ ）が 好きです。', c: ['もの', 'ところ', 'こと', 'ほう'], a: 2, e: '동사를 명사화할 때는 「こと」를 씁니다. 歌うことが好きです.' },
+            { q: '明日 天気が よかったら、公園へ （ ）。', c: ['行きました', '行きます', '行きたいでした', '行くでした'], a: 1, e: '「〜たら」 조건문 뒤의 본문은 미래·의지를 나타내는 현재형 「行きます」가 자연스럽습니다.' },
+            { q: '部屋に テーブルが 三つ （ ）。', c: ['います', 'です', 'あります', 'ありました あります'], a: 2, e: '무생물(테이블)의 존재는 「あります」로 나타냅니다. います는 사람·동물에 씁니다.' },
+            { q: '母は 私に 本を （ ）。', c: ['あげました', 'くれました', 'もらいました', 'やりました'], a: 1, e: '다른 사람이 “나에게” 주는 행위는 「くれました」로 표현합니다. 어머니가 나에게 준 것이므로 くれました가 맞습니다.' },
+            { q: 'この ケーキは 姉が （ ）ました。', c: ['作る', '作ら', '作り', '作っ'], a: 2, e: '「〜ました」 앞에서는 동사의 ます형 어간을 씁니다. 作る → 作ります → 作りました.' },
+            { q: '宿題を （ ）から、遊びます。', c: ['する', 'した', 'して', 'しよう'], a: 2, e: '“~한 뒤에”는 「〜てから」로 표현합니다. 宿題をしてから遊びます.' },
+            { q: '彼は 学生（ ）、会社員です。', c: ['で', 'じゃなくて', 'に', 'として'], a: 1, e: '“~가 아니라”는 「じゃなくて」로 부정하고 뒤에 올바른 내용을 이어 갑니다. 学生じゃなくて、会社員です.' },
+            { q: 'もう 昼ごはんを （ ）か。', c: ['食べます', '食べる', '食べました', '食べたい'], a: 2, e: '「もう(이미)」와 함께 완료를 물을 때는 과거형 「食べましたか」를 씁니다.' },
+            { q: '山田さんは どの 人ですか。— あそこで 本を （ ） 人です。', c: ['読んだ いる', '読む いる', '読んで いる', '読みます いる'], a: 2, e: '진행 중인 동작으로 사람을 설명할 때는 「〜て いる」를 씁니다. 本を読んで いる人.' },
+            { p: '田中さんは 会社員です。毎朝 六時半に 起きます。朝ごはんを 食べて、七時半に 家を 出ます。会社まで 電車で 一時間 かかります。仕事は 九時から 五時までです。夜は 家で テレビを 見たり、本を 読んだり します。', q: '田中さんは 何時 に 家を 出ますか。', c: ['六時半', '七時半', '九時', '五時'], a: 1, e: '본문에 “七時半に家を出ます”라고 쓰여 있습니다. 六時半은 일어나는 시각입니다.' },
+            { p: '田中さんは 会社員です。毎朝 六時半に 起きます。朝ごはんを 食べて、七時半に 家を 出ます。会社まで 電車で 一時間 かかります。仕事は 九時から 五時までです。夜は 家で テレビを 見たり、本を 読んだり します。', q: '会社まで どのくらい かかりますか。', c: ['三十分', '二時間', '一時間', '九時間'], a: 2, e: '본문에 “電車で一時間かかります”라고 쓰여 있습니다.' },
+            { p: '田中さんは 会社員です。毎朝 六時半に 起きます。朝ごはんを 食べて、七時半に 家を 出ます。会社まで 電車で 一時間 かかります。仕事は 九時から 五時までです。夜は 家で テレビを 見たり、本を 読んだり します。', q: '田中さんは 夜 何を しますか。', c: ['料理を します', 'テレビを 見たり 本を 読んだり します', '友達に 会います', '運動を します'], a: 1, e: '본문 마지막 문장 “夜は家でテレビを見たり、本を読んだりします”가 답입니다.' },
+            { p: '[ としょかんの お知らせ ]\nこの 図書館は 月曜日から 金曜日まで、朝 九時から 夜 七時まで 開いています。土曜日は 五時までです。日曜日は 休みです。本は 二週間 借りることが できます。', q: '日曜日に 図書館へ 行くことが できますか。', c: ['できます', 'できません', '五時まで できます', '七時まで できます'], a: 1, e: '안내문에 “日曜日は休みです”라고 쓰여 있어 일요일에는 갈 수 없습니다.' },
+            { p: '[ としょかんの お知らせ ]\nこの 図書館は 月曜日から 金曜日まで、朝 九時から 夜 七時まで 開いています。土曜日は 五時までです。日曜日は 休みです。本は 二週間 借りることが できます。', q: '土曜日は 何時まで 開いていますか。', c: ['七時', '九時', '五時', '二時'], a: 2, e: '안내문에 “土曜日は五時までです”라고 쓰여 있습니다. 七時는 평일 마감 시각입니다.' },
+            { p: '[ としょかんの お知らせ ]\nこの 図書館は 月曜日から 金曜日まで、朝 九時から 夜 七時まで 開いています。土曜日は 五時までです。日曜日は 休みです。本は 二週間 借りることが できます。', q: '本は どのくらい 借りることが できますか。', c: ['一週間', '一か月', '三日', '二週間'], a: 3, e: '안내문에 “本は二週間借りることができます”라고 쓰여 있습니다.' },
+            { p: 'ケンさんへ\n来週の 土曜日、私の 家で パーティーを します。時間は 三時から です。食べ物を 作りますから、何も 持って 来なくて いいです。駅に 着いたら、電話して ください。迎えに 行きます。 — ミキ', q: 'パーティーは いつ、何時から ですか。', c: ['来週の 土曜日、三時', '今週の 土曜日、三時', '来週の 日曜日、三時', '来週の 土曜日、五時'], a: 0, e: '메일에 “来週の土曜日”“三時から”라고 쓰여 있습니다.' },
+            { p: 'ケンさんへ\n来週の 土曜日、私の 家で パーティーを します。時間は 三時から です。食べ物を 作りますから、何も 持って 来なくて いいです。駅に 着いたら、電話して ください。迎えに 行きます。 — ミキ', q: 'ケンさんは 何を 持って 行きますか。', c: ['食べ物', '飲み物', 'プレゼント', '何も 持って 行かなくて いいです'], a: 3, e: '메일에 “食べ物を作りますから、何も持って来なくて いいです”라고 쓰여 있습니다.' }
+          ]
+        }
+      ];
+
+      // 채점 (순수 함수): questions = 문항 배열, answers = 선택 인덱스 배열 (미답은 -1 또는 null)
+      // 반환: { correct, total, rate(0~1), practiceIndex(정답률 100점 환산), weightedScore(배점 환산, 배점 없으면 null), weightedMax }
+      function passmockScore(questions, answers) {
+        const total = (questions || []).length;
+        let correct = 0;
+        let weightedScore = 0;
+        let weightedMax = 0;
+        let hasWeights = false;
+        (questions || []).forEach((item, i) => {
+          if (typeof item.pts === 'number') {
+            hasWeights = true;
+            weightedMax += item.pts;
+            if (answers && answers[i] === item.a) weightedScore += item.pts;
+          }
+          if (answers && answers[i] === item.a) correct += 1;
+        });
+        const rate = total > 0 ? correct / total : 0;
+        return {
+          correct,
+          total,
+          rate,
+          practiceIndex: Math.round(rate * 100),
+          weightedScore: hasWeights ? weightedScore : null,
+          weightedMax: hasWeights ? weightedMax : null
+        };
+      }
+
+      // 오답 추출 (순수 함수): 틀렸거나 답하지 않은 문항의 인덱스 배열
+      function passmockWrongIndices(questions, answers) {
+        const out = [];
+        (questions || []).forEach((item, i) => {
+          if (!answers || answers[i] !== item.a) out.push(i);
+        });
+        return out;
+      }
+
+      // ---- PassMock 세션 상태 (메모리 전용, 저장하지 않음) ----
+      let pmSession = null;
+      let pmTimerId = null;
+
+      function pmSetById(id) {
+        return PASSMOCK_SETS.find(s => s.id === id) || null;
+      }
+
+      function pmStopTimer() {
+        if (pmTimerId !== null) {
+          clearInterval(pmTimerId);
+          pmTimerId = null;
+        }
+      }
+
+      function pmShowScreen(name) {
+        ['pmHome', 'pmExam', 'pmResult'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle('hidden', id !== name);
+        });
+      }
+
+      function pmWrongKey(setId, idx) {
+        return setId + ':' + idx;
+      }
+
+      function pmWrongCount(setId) {
+        return (state.passmockWrong || []).filter(w => w.set === setId).length;
+      }
+
+      function renderPassMock() {
+        if (pmSession) {
+          if (pmTimerId === null) {
+            pmTimerId = setInterval(pmTick, 500);
+            pmTick();
+          }
+          pmShowScreen('pmExam');
+          pmRenderQuestion();
+          return;
+        }
+        pmShowScreen('pmHome');
+        const list = document.getElementById('pmSetList');
+        if (list) {
+          list.innerHTML = PASSMOCK_SETS.map(s => {
+            const wc = pmWrongCount(s.id);
+            return '<div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 flex flex-col gap-2">' +
+              '<p class="text-[11px] font-bold text-sky-700">' + escapeHtml(s.exam) + '</p>' +
+              '<p class="text-sm font-bold text-slate-900">' + escapeHtml(s.title) + '</p>' +
+              '<p class="text-xs text-slate-500 leading-relaxed">' + escapeHtml(s.desc) + '</p>' +
+              '<div class="flex flex-wrap gap-2 mt-auto pt-1">' +
+              '<button type="button" data-pm-start="' + s.id + '" class="px-3 py-2 rounded-xl bg-sky-600 text-white text-xs font-semibold hover:bg-sky-700 transition">실전 모드로 풀기</button>' +
+              (wc > 0 ? '<button type="button" data-pm-wrong="' + s.id + '" class="px-3 py-2 rounded-xl bg-white border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50 transition">오답만 다시 풀기 (' + wc + '문항)</button>' : '') +
+              '</div></div>';
+          }).join('');
+          list.querySelectorAll('[data-pm-start]').forEach(btn => {
+            btn.addEventListener('click', () => pmStart(btn.dataset.pmStart, 'full'));
+          });
+          list.querySelectorAll('[data-pm-wrong]').forEach(btn => {
+            btn.addEventListener('click', () => pmStart(btn.dataset.pmWrong, 'wrong'));
+          });
+        }
+        const hist = document.getElementById('pmHistory');
+        if (hist) {
+          const rows = [...(state.passmockResults || [])].reverse().slice(0, 10);
+          if (!rows.length) {
+            hist.innerHTML = '<p class="text-xs text-slate-400">아직 응시 기록이 없습니다.</p>';
+          } else {
+            hist.innerHTML = rows.map(r => {
+              const set = pmSetById(r.set);
+              const w = (r.weightedScore !== null && r.weightedScore !== undefined)
+                ? ' · 연습 환산 점수 (참고치) ' + r.weightedScore + '점' : '';
+              return '<div class="flex flex-wrap items-center justify-between gap-2 py-2 border-b border-slate-100 last:border-0">' +
+                '<span class="text-xs text-slate-600">' + escapeHtml(r.date || '') + ' · ' + escapeHtml(set ? set.title : r.set) + (r.mode === 'wrong' ? ' (오답 복습)' : '') + '</span>' +
+                '<span class="text-xs font-semibold text-slate-800">정답 ' + r.correct + '/' + r.total + ' · 연습 지표 ' + r.practiceIndex + '점' + w + '</span></div>';
+            }).join('');
+          }
+        }
+        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+      }
+
+      function pmStart(setId, mode) {
+        const set = pmSetById(setId);
+        if (!set) return;
+        let indices;
+        if (mode === 'wrong') {
+          indices = (state.passmockWrong || []).filter(w => w.set === setId).map(w => w.idx);
+          if (!indices.length) {
+            showToast('저장된 오답이 없습니다.');
+            return;
+          }
+        } else {
+          indices = set.questions.map((_, i) => i);
+        }
+        markUserData();
+        pmSession = {
+          setId,
+          mode,
+          questions: indices.map(i => Object.assign({ origIdx: i }, set.questions[i])),
+          answers: indices.map(() => -1),
+          marked: indices.map(() => false),
+          cur: 0,
+          endAt: Date.now() + set.minutes * 60 * 1000
+        };
+        pmStopTimer();
+        pmTimerId = setInterval(pmTick, 500);
+        pmShowScreen('pmExam');
+        pmRenderQuestion();
+        pmTick();
+      }
+
+      function pmTick() {
+        if (!pmSession) { pmStopTimer(); return; }
+        const view = document.getElementById('view-passmock');
+        if (view && view.classList.contains('hidden')) { pmStopTimer(); return; }
+        const remain = Math.max(0, Math.round((pmSession.endAt - Date.now()) / 1000));
+        const el = document.getElementById('pmTimer');
+        if (el) {
+          const mm = String(Math.floor(remain / 60)).padStart(2, '0');
+          const ss = String(remain % 60).padStart(2, '0');
+          el.textContent = mm + ':' + ss;
+          el.classList.toggle('text-rose-600', remain <= 60);
+        }
+        if (remain <= 0) {
+          showToast('시간이 종료되어 자동 제출합니다.');
+          pmSubmit();
+        }
+      }
+
+      function pmRenderQuestion() {
+        if (!pmSession) return;
+        const set = pmSetById(pmSession.setId);
+        const i = pmSession.cur;
+        const item = pmSession.questions[i];
+        const total = pmSession.questions.length;
+        const titleEl = document.getElementById('pmExamTitle');
+        if (titleEl) titleEl.textContent = (set ? set.title : '') + (pmSession.mode === 'wrong' ? ' — 오답 복습' : '');
+        const prog = document.getElementById('pmProgress');
+        if (prog) prog.textContent = (i + 1) + ' / ' + total + ' 문항';
+        const passageEl = document.getElementById('pmPassage');
+        if (passageEl) {
+          if (item.p) {
+            passageEl.textContent = item.p;
+            passageEl.classList.remove('hidden');
+          } else {
+            passageEl.textContent = '';
+            passageEl.classList.add('hidden');
+          }
+        }
+        const qEl = document.getElementById('pmQuestion');
+        if (qEl) qEl.textContent = (pmSession.mode === 'full' ? (item.origIdx + 1) + '. ' : '') + item.q;
+        const box = document.getElementById('pmChoices');
+        if (box) {
+          box.innerHTML = item.c.map((choice, ci) => {
+            const selected = pmSession.answers[i] === ci;
+            return '<button type="button" data-pm-choice="' + ci + '" class="w-full text-left px-4 py-3 rounded-xl border text-sm transition ' +
+              (selected ? 'border-sky-500 bg-sky-50 text-sky-900 font-semibold' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50') + '">' +
+              '<span class="font-bold mr-2">' + (ci + 1) + '.</span>' + escapeHtml(choice) + '</button>';
+          }).join('');
+          box.querySelectorAll('[data-pm-choice]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              pmSession.answers[pmSession.cur] = Number(btn.dataset.pmChoice);
+              pmRenderQuestion();
+            });
+          });
+        }
+        const markBtn = document.getElementById('pmMarkBtn');
+        if (markBtn) {
+          markBtn.textContent = pmSession.marked[i] ? '★ 마킹됨 (해제하려면 클릭)' : '☆ 마킹하기';
+          markBtn.classList.toggle('text-amber-600', !!pmSession.marked[i]);
+        }
+        const nav = document.getElementById('pmNav');
+        if (nav) {
+          nav.innerHTML = pmSession.questions.map((_, qi) => {
+            const answered = pmSession.answers[qi] >= 0;
+            const marked = pmSession.marked[qi];
+            const cur = qi === pmSession.cur;
+            return '<button type="button" data-pm-jump="' + qi + '" class="relative w-9 h-9 rounded-lg text-xs font-semibold border transition ' +
+              (cur ? 'border-sky-600 bg-sky-600 text-white' : answered ? 'border-sky-200 bg-sky-50 text-sky-800' : 'border-slate-200 bg-white text-slate-500') + '">' +
+              (qi + 1) + (marked ? '<span class="absolute -top-1 -right-1 text-amber-500 text-[10px]">★</span>' : '') + '</button>';
+          }).join('');
+          nav.querySelectorAll('[data-pm-jump]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              pmSession.cur = Number(btn.dataset.pmJump);
+              pmRenderQuestion();
+            });
+          });
+        }
+        const prevBtn = document.getElementById('pmPrevBtn');
+        const nextBtn = document.getElementById('pmNextBtn');
+        if (prevBtn) prevBtn.disabled = i === 0;
+        if (nextBtn) nextBtn.disabled = i === total - 1;
+      }
+
+      function pmSubmit() {
+        if (!pmSession) return;
+        const set = pmSetById(pmSession.setId);
+        const session = pmSession;
+        pmStopTimer();
+        const score = passmockScore(session.questions, session.answers);
+        const wrongIdx = passmockWrongIndices(session.questions, session.answers);
+        // 오답노트 갱신: 이번에 틀린 문항은 추가, 맞힌 문항은 제거
+        const note = new Map((state.passmockWrong || []).map(w => [pmWrongKey(w.set, w.idx), w]));
+        session.questions.forEach((item, i) => {
+          const key = pmWrongKey(session.setId, item.origIdx);
+          if (session.answers[i] === item.a) note.delete(key);
+          else note.set(key, { set: session.setId, idx: item.origIdx });
+        });
+        state.passmockWrong = [...note.values()];
+        state.passmockResults = state.passmockResults || [];
+        state.passmockResults.push({
+          id: 'pm' + Date.now().toString(36),
+          date: todayStr(),
+          set: session.setId,
+          mode: session.mode,
+          correct: score.correct,
+          total: score.total,
+          practiceIndex: score.practiceIndex,
+          weightedScore: score.weightedScore
+        });
+        saveState();
+        pmSession = null;
+        // 결과 화면
+        const body = document.getElementById('pmResultBody');
+        if (body) {
+          const pct = Math.round(score.rate * 100);
+          let html = '<div class="grid grid-cols-3 gap-3 mb-4">' +
+            '<div class="rounded-2xl bg-sky-50 border border-sky-100 p-4 text-center"><p class="text-[11px] font-semibold text-sky-700 mb-1">정답 수</p><p class="text-xl font-bold text-slate-900">' + score.correct + ' / ' + score.total + '</p></div>' +
+            '<div class="rounded-2xl bg-sky-50 border border-sky-100 p-4 text-center"><p class="text-[11px] font-semibold text-sky-700 mb-1">정답률</p><p class="text-xl font-bold text-slate-900">' + pct + '%</p></div>' +
+            '<div class="rounded-2xl bg-sky-50 border border-sky-100 p-4 text-center"><p class="text-[11px] font-semibold text-sky-700 mb-1">연습 지표</p><p class="text-xl font-bold text-slate-900">' + score.practiceIndex + '점</p></div></div>';
+          if (score.weightedScore !== null) {
+            html += '<p class="text-sm text-slate-700 mb-3">연습 환산 점수 (참고치): <strong>' + score.weightedScore + ' / ' + score.weightedMax + '점</strong> — 자체 제작 문항에 실제 시험의 배점 분포 (2점·3점)를 적용한 참고용 환산입니다.</p>';
+          }
+          html += '<p class="text-[11px] text-slate-500 leading-relaxed mb-4">연습 지표는 이 세트의 정답률을 100점 기준으로 환산한 연습용 수치입니다. 공식 시험의 점수 (JLPT 척도점수 등) 및 합격·급수 판정과 직접 비교할 수 없으며, 이 앱은 합격 여부를 판정하지 않습니다.</p>';
+          html += '<h4 class="text-sm font-bold text-slate-900 mb-2">문항별 해설</h4><div class="space-y-3">';
+          html += session.questions.map((item, i) => {
+            const ok = session.answers[i] === item.a;
+            const your = session.answers[i] >= 0 ? (session.answers[i] + 1) + '번' : '미답';
+            return '<div class="rounded-xl border ' + (ok ? 'border-emerald-200 bg-emerald-50/50' : 'border-rose-200 bg-rose-50/50') + ' p-3.5">' +
+              '<p class="text-xs font-bold ' + (ok ? 'text-emerald-700' : 'text-rose-700') + ' mb-1">' + (ok ? '정답' : '오답') + ' · ' + (i + 1) + '번 문항 (내 답: ' + your + ' / 정답: ' + (item.a + 1) + '번)</p>' +
+              (item.p ? '<p class="text-xs text-slate-600 whitespace-pre-line mb-1.5">' + escapeHtml(item.p) + '</p>' : '') +
+              '<p class="text-sm text-slate-800 whitespace-pre-line mb-1.5">' + escapeHtml(item.q) + '</p>' +
+              '<p class="text-xs text-slate-600 leading-relaxed">' + escapeHtml(item.e) + '</p></div>';
+          }).join('');
+          html += '</div>';
+          body.innerHTML = html;
+        }
+        const retryBtn = document.getElementById('pmRetryWrongBtn');
+        if (retryBtn) retryBtn.classList.toggle('hidden', wrongIdx.length === 0);
+        pmShowScreen('pmResult');
+        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+      }
+
+      document.getElementById('pmPrevBtn').addEventListener('click', () => {
+        if (pmSession && pmSession.cur > 0) { pmSession.cur -= 1; pmRenderQuestion(); }
+      });
+      document.getElementById('pmNextBtn').addEventListener('click', () => {
+        if (pmSession && pmSession.cur < pmSession.questions.length - 1) { pmSession.cur += 1; pmRenderQuestion(); }
+      });
+      document.getElementById('pmMarkBtn').addEventListener('click', () => {
+        if (!pmSession) return;
+        pmSession.marked[pmSession.cur] = !pmSession.marked[pmSession.cur];
+        pmRenderQuestion();
+      });
+      document.getElementById('pmSubmitBtn').addEventListener('click', () => {
+        if (!pmSession) return;
+        const unanswered = pmSession.answers.filter(a => a < 0).length;
+        if (unanswered > 0 && !confirm('아직 답하지 않은 문항이 ' + unanswered + '개 있습니다. 그대로 제출할까요?')) return;
+        pmSubmit();
+      });
+      document.getElementById('pmQuitBtn').addEventListener('click', () => {
+        if (!pmSession) return;
+        if (!confirm('응시를 중단할까요? 지금까지의 답은 저장되지 않습니다.')) return;
+        pmStopTimer();
+        pmSession = null;
+        renderPassMock();
+      });
+      document.getElementById('pmBackHomeBtn').addEventListener('click', () => renderPassMock());
+      document.getElementById('pmRetryWrongBtn').addEventListener('click', () => {
+        const last = (state.passmockResults || [])[(state.passmockResults || []).length - 1];
+        if (last && pmWrongCount(last.set) > 0) pmStart(last.set, 'wrong');
+        else renderPassMock();
+      });
 
       // JSON Backup & Restore
       document.getElementById('btnBackupJson').addEventListener('click', () => {
