@@ -52,6 +52,13 @@
       padding: 1px 4px;
       border-radius: 4px;
     }
+    mark.allergen-possible {
+      background-color: #FEF3C7;
+      color: #92400E;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   input[type="date"] { min-width: 0; max-width: 100%; }
@@ -99,6 +106,11 @@
 
     <!-- Desktop Sidebar -->
     <aside class="desktop-sidebar hidden md:flex md:flex-col w-64 shrink-0 bg-white border-r border-slate-200 p-4 gap-1.5">
+      <div id="favNavBox" class="hidden">
+        <p class="px-3 pt-1 pb-1.5 text-[11px] font-semibold text-amber-600 uppercase tracking-wider">★ 즐겨찾기</p>
+        <div id="favNavList" class="flex flex-col gap-1.5"></div>
+        <div class="border-b border-slate-100 my-2"></div>
+      </div>
       <p class="px-3 py-1.5 text-xs font-semibold text-slate-400 uppercase tracking-wider">7개 수익형 MVP</p>
       <button data-app="hamucare" type="button" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition">
         <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0"><i data-lucide="heart-pulse" class="w-4 h-4"></i></span>
@@ -287,6 +299,17 @@
             </table>
           </div>
           <p class="text-[11px] text-slate-400">병원비는 각 기록에 입력된 병원/약값 합계입니다. 월별 표는 최근 6개 기록 월까지 표시하고, 전월 대비는 바로 앞선 기록 월과 비교합니다.</p>
+          <div class="pt-4 border-t border-slate-100 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-xs font-bold text-slate-900">월별 리포트 (인쇄·공유용)</h4>
+              <div class="flex items-center gap-2">
+                <input id="hamuReportMonth" type="month" class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-800 bg-white" />
+                <button id="btnHamuReportShare" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition">리포트 공유</button>
+              </div>
+            </div>
+            <div id="hamuReportBox" class="rounded-xl bg-amber-50/60 border border-amber-100 p-4 text-xs text-slate-700 space-y-1.5"></div>
+            <p class="text-[11px] text-slate-400">경고 기준: 온도 20°C 미만 또는 26°C 초과, 활동·식욕 「주의」 기록. 공유 버튼은 기기 공유 시트를 열고, 지원하지 않으면 텍스트를 복사합니다.</p>
+          </div>
         </div>
       </section>
 
@@ -560,6 +583,11 @@
                 <div id="alHighlightBox" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm leading-relaxed text-slate-800 break-words"></div>
               </div>
               <div id="alMatchedList" class="space-y-1.5"></div>
+              <div id="alContaminationBox" class="hidden rounded-2xl border border-sky-200 bg-sky-50 p-4">
+                <p class="text-xs font-bold text-sky-900 mb-1.5">제조 공정 주의 (콘타미네이션 정보)</p>
+                <ul id="alContaminationList" class="text-xs text-sky-800 space-y-1 list-disc pl-4"></ul>
+                <p class="text-[11px] text-sky-600 mt-2">원재료 검출 결과와는 별개로, 제조 공정에서 혼입될 수 있다는 안내 문구입니다. 최종 판단은 패키지의 알레르기 표시를 확인하세요.</p>
+              </div>
             </div>
             <p class="text-xs text-slate-500 border-t border-slate-100 pt-3">주의: 보조 판별 도구이며 제조 라인 혼입(コンタミネーション) 여부는 반드시 제품 패키지의 주의 문구를 최종 확인하세요.</p>
           </div>
@@ -703,6 +731,22 @@
           </div>
         </div>
 
+        <!-- Learning Stats (C1) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">학습 통계</h3>
+            <button id="btnPassStatsCsv" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">카드별 통계 CSV 내보내기</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+            <div class="rounded-xl bg-slate-50 border border-slate-100 py-2.5"><p id="psTotalCards" class="text-lg font-bold text-slate-900">0</p><p class="text-[11px] text-slate-500">총 카드</p></div>
+            <div class="rounded-xl bg-slate-50 border border-slate-100 py-2.5"><p id="psReviewedToday" class="text-lg font-bold text-emerald-700">0</p><p class="text-[11px] text-slate-500">오늘 복습 완료</p></div>
+            <div class="rounded-xl bg-slate-50 border border-slate-100 py-2.5"><p id="psDueToday" class="text-lg font-bold text-amber-700">0</p><p class="text-[11px] text-slate-500">오늘 복습 예정</p></div>
+            <div class="rounded-xl bg-slate-50 border border-slate-100 py-2.5"><p id="psStreak" class="text-lg font-bold text-sky-700">0일</p><p class="text-[11px] text-slate-500">연속 학습일</p></div>
+          </div>
+          <div id="psWeakList" class="space-y-1.5"></div>
+          <p class="text-[11px] text-slate-400">통계는 이 기기에 저장된 복습 기록 기준입니다. 채점 기록이 쌓이면 카드별 정답률이 표시됩니다.</p>
+        </div>
+
         <!-- Flashcard Stage -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between min-h-[320px]">
@@ -772,6 +816,12 @@
           <button id="btnExportSell" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
             <i data-lucide="download" class="w-3.5 h-3.5"></i> 판매 기록 CSV
           </button>
+        </div>
+
+        <!-- Pro Pre-registration (E2) -->
+        <div id="sellProBanner" class="rounded-2xl border border-violet-200 bg-gradient-to-r from-violet-50 to-white p-5">
+          <h3 class="text-sm font-bold text-slate-900">SellHelper JP Pro — 출시 예정</h3>
+          <p class="text-xs text-slate-600 mt-1 leading-relaxed">여러 상품 일괄 순수익 계산, 채널별 요금·수수료 자동 갱신 알림, 판매 기록 고급 통계는 Pro 기능으로 준비 중입니다. 지금 공개 중인 채널 비교·출품 문안·판매 기록 기능은 전부 무료로 계속 이용할 수 있습니다. Pro 사전 신청 접수는 준비 중이며, 접수 방법이 정해지면 이 화면에서 안내합니다.</p>
         </div>
 
         <!-- 채널별 예상 수령액 비교 -->
@@ -1042,7 +1092,7 @@
           <h3 class="text-sm font-bold text-slate-900 mb-2">이용 안내</h3>
           <ul class="space-y-1.5 text-xs text-slate-600 leading-relaxed list-disc pl-4">
             <li>TOPIK 세트는 <strong>TOPIK I PBT(지필시험)</strong> 기준입니다. 인터넷시험(IBT)과는 구성·배점이 다릅니다.</li>
-            <li>v1에서는 읽기·어휘·문법 영역만 제공합니다. 듣기(TOPIK)·청해(JLPT)는 포함되어 있지 않으며 추후 추가 예정입니다.</li>
+            <li>읽기·어휘·문법 세트와 듣기(TOPIK)·청해(JLPT) 세트를 제공합니다. 듣기는 기기의 음성합성으로 대본을 재생합니다 (기기·브라우저에 따라 음성이 다를 수 있습니다). 실전 모드에서는 문항당 1회만 재생할 수 있고, 연습 모드에서는 제한이 없습니다. 그림을 보고 고르는 문항은 제외하고 상황 설명형으로 대체했으며, 대본은 제출 후 해설에서 확인할 수 있습니다.</li>
             <li>JLPT 문항 수는 <strong>약 ○문항</strong>으로 표기합니다. 공식 시험은 회차별로 문항 수가 변동될 수 있습니다.</li>
             <li>모든 문항은 시험 유형·난이도를 참고해 자체 제작한 연습 문제입니다.</li>
             <li>PassMock은 독립 제작한 시험 대비 앱이며, 국립국제교육원·일본국제교류기금·일본국제교육지원협회와 제휴 또는 승인 관계가 없습니다.</li>
@@ -1054,6 +1104,11 @@
           <div>
             <h3 class="text-sm font-bold text-slate-900 mb-3">시험·과목 선택</h3>
             <div id="pmSetList" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+          </div>
+          <!-- Pro Pre-registration (E1) -->
+          <div id="pmProBanner" class="rounded-2xl border border-sky-200 bg-gradient-to-r from-sky-50 to-white p-5">
+            <h3 class="text-sm font-bold text-slate-900">PassMock Pro — 월 ¥500~800 (출시 예정)</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">추가 문제 세트 (TOPIK·JLPT 전 영역 확장), 듣기·청해 전 세트, 문항별 상세 오답 분석은 Pro 기능으로 준비 중입니다. 지금 공개 중인 세트는 전부 무료로 계속 이용할 수 있습니다. Pro 사전 신청 접수는 준비 중이며, 접수 방법이 정해지면 이 화면에서 안내합니다.</p>
           </div>
           <div class="bg-white rounded-2xl border border-slate-200 p-5">
             <h3 class="text-sm font-bold text-slate-900 mb-1">응시 이력</h3>
@@ -1076,6 +1131,13 @@
               </div>
             </div>
             <div id="pmPassage" class="hidden whitespace-pre-line rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-800 leading-relaxed mb-4"></div>
+            <div id="pmListenBox" class="hidden rounded-xl bg-sky-50 border border-sky-200 p-4 mb-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="text-sm font-semibold text-sky-900">음성으로 대본을 듣고 답하세요.</p>
+                <button id="pmPlayBtn" type="button" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-semibold hover:bg-sky-700 disabled:opacity-40">▶ 대본 재생</button>
+              </div>
+              <p id="pmPlayInfo" class="text-[11px] text-sky-700 mt-2"></p>
+            </div>
             <p id="pmQuestion" class="whitespace-pre-line text-base font-semibold text-slate-900 leading-relaxed mb-4"></p>
             <div id="pmChoices" class="space-y-2"></div>
             <div class="flex flex-wrap items-center justify-between gap-2 mt-5">
@@ -1173,6 +1235,8 @@
           passDeck: 'jlpt',
           passExamDate: '2027-07-04',
           passReviewedToday: 0,
+          passReviewLog: [],
+          favApps: [],
           passCards: [
             { id: 'c1', deck: 'jlpt', front: '齟齬（そご）', hint: '비즈니스·계약 문맥에서 자주 출제', back: '어긋남, 불일치', example: '認識に齟齬が生じないよう書面で確認します。', interval: 0, mastered: false },
             { id: 'c2', deck: 'jlpt', front: '〜を余儀なくされる', hint: 'JLPT N1 필수 문법', back: '어쩔 수 없이 ~하게 되다', example: '仕様変更によりリリースの延期を余儀なくされた。', interval: 0, mastered: false },
@@ -1291,12 +1355,31 @@
         if (appId === 'passloop') renderPassLoop();
         if (appId === 'sell') renderSell();
         if (appId === 'passmock') renderPassMock();
-        if (appId !== 'passmock') pmStopTimer();
+        if (appId !== 'passmock') { pmStopTimer(); pmStopSpeech(); }
       }
 
       document.querySelectorAll('.nav-btn, .mob-btn').forEach(btn => {
         btn.addEventListener('click', () => switchApp(btn.dataset.app));
       });
+
+      // 즐겨찾기 별 토글 주입 (F2): 데스크톱 사이드바 nav 버튼마다 별 버튼을 붙인다
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const star = document.createElement('span');
+        star.dataset.favToggle = btn.dataset.app;
+        star.setAttribute('role', 'button');
+        star.title = '즐겨찾기 토글';
+        star.className = 'ml-auto shrink-0 px-1 text-base leading-none text-slate-300 hover:text-amber-500 transition';
+        star.textContent = '☆';
+        star.addEventListener('click', ev => {
+          ev.stopPropagation();
+          state.favApps = toggleFavApp(state.favApps || [], btn.dataset.app);
+          saveState();
+          renderFavNav();
+          showToast(state.favApps.includes(btn.dataset.app) ? '즐겨찾기에 추가했습니다.' : '즐겨찾기에서 제거했습니다.');
+        });
+        btn.appendChild(star);
+      });
+      renderFavNav();
 
       // Mobile Preview Toggle on Desktop
       document.getElementById('btnToggleMobilePreview').addEventListener('click', () => {
@@ -1383,6 +1466,49 @@
           byMood,
           currentMonth: cur ? { month: cur.month, count: cur.count, vetTotal: cur.vetTotal } : { month: currentMonth || '', count: 0, vetTotal: 0 }
         };
+      }
+
+      // 월별 리포트 집계 (순수 함수 — D1): 체중 첫→끝 변화, 온도·습도 평균, 경고 횟수, 병원비, 건강 메모
+      function computeHamuMonthlyReport(logs, month) {
+        const rows = (logs || []).filter(l => String(l.date || '').slice(0, 7) === month)
+          .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+        const pick = key => rows.map(l => Number(l[key])).filter(v => v > 0);
+        const avg = arr => arr.length ? Math.round((arr.reduce((s, v) => s + v, 0) / arr.length) * 10) / 10 : null;
+        const weights = pick('weight');
+        const warnings = rows.filter(l => {
+          const t = Number(l.temp);
+          return (t > 0 && (t < 20 || t > 26)) || l.mood === '주의';
+        });
+        return {
+          month,
+          count: rows.length,
+          weightFirst: weights.length ? weights[0] : null,
+          weightLast: weights.length ? weights[weights.length - 1] : null,
+          weightDelta: weights.length >= 2 ? Math.round((weights[weights.length - 1] - weights[0]) * 10) / 10 : (weights.length === 1 ? 0 : null),
+          avgTemp: avg(pick('temp')),
+          avgHum: avg(pick('hum')),
+          warningCount: warnings.length,
+          warningDates: warnings.map(l => l.date),
+          vetTotal: rows.reduce((s, l) => s + (Number(l.vetCost) || 0), 0),
+          notes: rows.filter(l => l.note).map(l => ({ date: l.date, note: l.note }))
+        };
+      }
+
+      // 월별 리포트를 인쇄·공유용 평문으로 변환 (순수 함수)
+      function hamuReportText(report) {
+        if (!report) return '';
+        const parts = String(report.month || '').split('-');
+        const lines = [(parts[0] || '') + '년 ' + (parts[1] ? Number(parts[1]) : '') + '월 HamuCare 월별 리포트', '기록 ' + report.count + '건'];
+        if (report.weightFirst != null) lines.push('체중: ' + report.weightFirst + 'g → ' + report.weightLast + 'g (' + (report.weightDelta > 0 ? '+' : '') + report.weightDelta + 'g)');
+        if (report.avgTemp != null) lines.push('평균 온도: ' + report.avgTemp + '°C');
+        if (report.avgHum != null) lines.push('평균 습도: ' + report.avgHum + '%');
+        lines.push('경고 기록: ' + report.warningCount + '건' + (report.warningDates.length ? ' (' + report.warningDates.join(', ') + ')' : ''));
+        lines.push('병원비 합계: ¥' + (report.vetTotal || 0).toLocaleString());
+        if (report.notes.length) {
+          lines.push('건강 메모:');
+          report.notes.forEach(n => lines.push('- ' + n.date + ' ' + n.note));
+        }
+        return lines.join('\n');
       }
 
       function renderHamuStats(logs) {
@@ -1533,10 +1659,47 @@
         });
 
         renderHamuStats(logs);
+        renderHamuReport(logs);
       }
 
       document.getElementById('hamuDate').value = todayStr();
       let hamuEditId = null;
+      function renderHamuReport(logs) {
+        const monthInput = document.getElementById('hamuReportMonth');
+        const box = document.getElementById('hamuReportBox');
+        if (!monthInput || !box) return;
+        if (!monthInput.value) monthInput.value = todayStr().slice(0, 7);
+        const report = computeHamuMonthlyReport(logs, monthInput.value);
+        if (!report.count) {
+          box.innerHTML = '<p class="text-slate-400">이 달의 기록이 없습니다. 월을 바꾸거나 기록을 추가하세요.</p>';
+          return;
+        }
+        const row = (label, value) => '<div class="flex justify-between gap-2"><span class="text-slate-500">' + label + '</span><span class="font-semibold text-slate-800 text-right">' + value + '</span></div>';
+        box.innerHTML =
+          row('기록', report.count + '건') +
+          (report.weightFirst != null ? row('체중 변화', report.weightFirst + 'g → ' + report.weightLast + 'g (' + (report.weightDelta > 0 ? '+' : '') + report.weightDelta + 'g)') : '') +
+          (report.avgTemp != null ? row('평균 온도', report.avgTemp + '°C') : '') +
+          (report.avgHum != null ? row('평균 습도', report.avgHum + '%') : '') +
+          row('경고 기록', report.warningCount + '건' + (report.warningDates.length ? ' · ' + report.warningDates.join(', ') : '')) +
+          row('병원비 합계', '¥' + report.vetTotal.toLocaleString()) +
+          (report.notes.length ? '<div class="pt-1"><p class="text-slate-500 mb-1">건강 메모</p>' + report.notes.map(n => '<p class="text-slate-600">- ' + escapeHtml(n.date) + ' ' + escapeHtml(n.note) + '</p>').join('') + '</div>' : '');
+      }
+
+      document.getElementById('hamuReportMonth').addEventListener('change', () => renderHamuReport(state.hamuLogs));
+      document.getElementById('btnHamuReportShare').addEventListener('click', async () => {
+        const monthInput = document.getElementById('hamuReportMonth');
+        const month = (monthInput && monthInput.value) || todayStr().slice(0, 7);
+        const text = hamuReportText(computeHamuMonthlyReport(state.hamuLogs, month));
+        if (navigator.share) {
+          try { await navigator.share({ title: 'HamuCare 월별 리포트', text }); } catch (err) { /* 사용자가 공유를 취소한 경우 */ }
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          try { await navigator.clipboard.writeText(text); showToast('리포트 텍스트를 복사했습니다.'); }
+          catch (err) { showToast('복사에 실패했습니다.'); }
+        } else {
+          showToast('이 기기에서는 공유·복사를 사용할 수 없습니다.');
+        }
+      });
+
       document.getElementById('hamuForm').addEventListener('submit', e => {
         e.preventDefault();
         markUserData();
@@ -2003,23 +2166,86 @@
         { id: 'alcohol', label: '알코올 (酒精)', terms: ['酒精', 'アルコール', 'みりん', '清酒', '洋酒', 'ワイン'] }
       ];
 
+      // 가능성 문맥 표지: 이 표지·시설 공유 표현이 검출어 근처에 있으면 「가능성 있음」으로 분류한다 (B1 3단계 판정)
+      const ALLERGEN_POSSIBLE_MARKERS = ['可能性', 'おそれ', '恐れ'];
+      const ALLERGEN_FACILITY_WORDS = ['設備', '工場', 'ライン'];
+
+      // 검출어의 모든 출현 위치를 찾는다
+      function allergenOccurrences(text, term) {
+        const out = [];
+        let from = 0;
+        for (;;) {
+          const i = text.indexOf(term, from);
+          if (i < 0) break;
+          out.push(i);
+          from = i + Math.max(1, term.length);
+        }
+        return out;
+      }
+
+      // 각 출현이 가능성·시설 문맥 안에 있는지 판정한다.
+      // 규칙: 표지가 출현 뒤 12자 이내에 있고 그 사이에 문장 종결(。)이 없을 때, 또는 표지가 출현 앞 6자 이내에 있을 때 문맥 안으로 본다.
+      function allergenContextualOccurrences(text, occurrences, contextIdx) {
+        return occurrences.map(o => {
+          const oEnd = o.idx + o.len;
+          return contextIdx.some(c => {
+            const cEnd = c.idx + c.len;
+            if (oEnd <= c.idx) {
+              if (c.idx - oEnd > 12) return false;
+              return !text.slice(oEnd, c.idx).includes('。');
+            }
+            if (o.idx >= cEnd) {
+              if (o.idx - cEnd > 6) return false;
+              return !text.slice(cEnd, o.idx).includes('。');
+            }
+            return true;
+          });
+        });
+      }
+
+      // 콘타미네이션 안내 문장 추출 (순수 함수): 제조 공정 주의 문구를 검출 결과와 분리해 표시하기 위한 것 (B2)
+      const CONTAMINATION_KEYWORDS = ['製造工場', '共通の設備', '同じ設備', '製造ライン', 'コンタミ', '混入'];
+      function extractContaminationNotes(rawText) {
+        const norm = (rawText || '').normalize('NFKC').replace(/\s+/g, ' ').trim();
+        if (!norm) return [];
+        return norm.split('。').map(s => s.trim()).filter(s => s.length > 0 && CONTAMINATION_KEYWORDS.some(k => s.includes(k)));
+      }
+
       // 성분 텍스트 정규화 (OCR 대응: NFKC 통일 + 공백 제거) 후 항목별 보호→제외 마스킹→매칭
+      // 판정 3단계: 확정 검출 (hits) / 가능성 있음 (possible — 출현이 전부 가능성 문맥 안) / 검출 없음
       function scanAllergens(rawText, selectedIds) {
         const norm = (rawText || '').normalize('NFKC').replace(/\s+/g, '');
         const hits = [];
+        const possible = [];
         const matchedTerms = [];
+        const possibleTerms = [];
         ALLERGEN_DICT.filter(a => selectedIds.includes(a.id)).forEach(def => {
           let scanText = norm;
           (def.protect || []).forEach((p, i) => { scanText = scanText.split(p).join('\u0001' + i + '\u0002'); });
           (def.exclude || []).forEach(ex => { scanText = scanText.split(ex).join('＊'.repeat(ex.length)); });
           (def.protect || []).forEach((p, i) => { scanText = scanText.split('\u0001' + i + '\u0002').join(p); });
-          const found = def.terms.filter(t => scanText.includes(t));
-          if (found.length > 0) {
-            hits.push({ id: def.id, label: def.label, terms: found });
-            found.forEach(t => matchedTerms.push(t));
+          const contextIdx = [];
+          ALLERGEN_POSSIBLE_MARKERS.concat(ALLERGEN_FACILITY_WORDS).forEach(mk => {
+            allergenOccurrences(scanText, mk).forEach(i => contextIdx.push({ idx: i, len: mk.length }));
+          });
+          const definiteTerms = [];
+          const possTerms = [];
+          def.terms.forEach(t => {
+            const occ = allergenOccurrences(scanText, t).map(i => ({ idx: i, len: t.length }));
+            if (!occ.length) return;
+            const ctx = allergenContextualOccurrences(scanText, occ, contextIdx);
+            if (ctx.every(Boolean)) possTerms.push(t);
+            else definiteTerms.push(t);
+          });
+          if (definiteTerms.length > 0) {
+            hits.push({ id: def.id, label: def.label, terms: definiteTerms });
+            definiteTerms.forEach(t => matchedTerms.push(t));
+          } else if (possTerms.length > 0) {
+            possible.push({ id: def.id, label: def.label, terms: possTerms });
+            possTerms.forEach(t => possibleTerms.push(t));
           }
         });
-        return { norm, hits, matchedTerms };
+        return { norm, hits, possible, matchedTerms, possibleTerms };
       }
 
       const SAMPLE_PRODUCTS = [
@@ -2084,14 +2310,29 @@
         const activeDefs = ALLERGEN_DICT.filter(a => state.selectedAllergens.includes(a.id));
         const scan = scanAllergens(text, state.selectedAllergens);
         const hits = scan.hits;
+        const possible = scan.possible || [];
 
         let highlighted = escapeHtml(scan.norm || '분석할 일본어 원재료 텍스트를 입력하세요.');
-        const uniqueTerms = [...new Set(scan.matchedTerms)].sort((a, b) => b.length - a.length);
+        const possSet = new Set(scan.possibleTerms || []);
+        const uniqueTerms = [...new Set([...scan.matchedTerms, ...(scan.possibleTerms || [])])].sort((a, b) => b.length - a.length);
         if (uniqueTerms.length > 0) {
           const pattern = uniqueTerms.map(t => escapeHtml(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
-          highlighted = highlighted.replace(new RegExp(pattern, 'g'), m => '<mark class="allergen-hit">' + m + '</mark>');
+          highlighted = highlighted.replace(new RegExp(pattern, 'g'), m => '<mark class="' + (possSet.has(m) ? 'allergen-possible' : 'allergen-hit') + '">' + m + '</mark>');
         }
         document.getElementById('alHighlightBox').innerHTML = highlighted;
+
+        const definiteRows = hits.map(h =>
+          '<div class="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-rose-50/70 border border-rose-100">' +
+            '<span class="font-bold text-rose-800">' + h.label + ' <span class="ml-1 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px]">확정 검출</span></span>' +
+            '<span class="text-rose-700">검출어: ' + h.terms.join(', ') + '</span>' +
+          '</div>'
+        ).join('');
+        const possibleRows = possible.map(h =>
+          '<div class="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-amber-50/70 border border-amber-100">' +
+            '<span class="font-bold text-amber-800">' + h.label + ' <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px]">가능성 있음</span></span>' +
+            '<span class="text-amber-700">문맥 검출어: ' + h.terms.join(', ') + '</span>' +
+          '</div>'
+        ).join('');
 
         const card = document.getElementById('alVerdictCard');
         const list = document.getElementById('alMatchedList');
@@ -2101,17 +2342,28 @@
           list.innerHTML = '';
         } else if (hits.length > 0) {
           card.className = 'rounded-2xl p-4 border border-rose-300 bg-rose-50 text-rose-900';
-          card.innerHTML = '<p class="text-base font-bold">섭취 주의 — 회피 성분 ' + hits.length + '종 검출</p><p class="text-xs mt-1">설정한 알레르기/식이제한 성분이 원재료에 포함되어 있습니다.</p>';
-          list.innerHTML = hits.map(h =>
-            '<div class="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-rose-50/70 border border-rose-100">' +
-              '<span class="font-bold text-rose-800">' + h.label + '</span>' +
-              '<span class="text-rose-700">검출어: ' + h.terms.join(', ') + '</span>' +
-            '</div>'
-          ).join('');
+          card.innerHTML = '<p class="text-base font-bold">섭취 주의 — 회피 성분 ' + hits.length + '종 확정 검출</p><p class="text-xs mt-1">설정한 알레르기/식이제한 성분이 원재료에 포함되어 있습니다.' +
+            (possible.length > 0 ? ' 추가로 ' + possible.length + '종이 「포함될 가능성」 문맥에서 발견됐습니다.' : '') + '</p>';
+          list.innerHTML = definiteRows + possibleRows;
+        } else if (possible.length > 0) {
+          card.className = 'rounded-2xl p-4 border border-amber-300 bg-amber-50 text-amber-900';
+          card.innerHTML = '<p class="text-base font-bold">가능성 있음 — ' + possible.length + '종이 포함될 수 있습니다</p><p class="text-xs mt-1">확정 검출은 없지만, 「〜を含む可能性」 등 가능성 문맥에서 회피 성분이 언급됐습니다. 패키지의 알레르기 표시를 직접 확인하세요.</p>';
+          list.innerHTML = possibleRows;
         } else {
           card.className = 'rounded-2xl p-4 border border-emerald-300 bg-emerald-50 text-emerald-900';
           card.innerHTML = '<p class="text-base font-bold">검출 없음 — 선택한 회피 성분 미발견</p><p class="text-xs mt-1">선택한 ' + activeDefs.length + '개 항목 기준 위험 키워드가 발견되지 않았습니다.</p>';
           list.innerHTML = '';
+        }
+
+        const contamBox = document.getElementById('alContaminationBox');
+        if (contamBox) {
+          const notes = text.trim() ? extractContaminationNotes(text) : [];
+          if (notes.length > 0) {
+            contamBox.classList.remove('hidden');
+            document.getElementById('alContaminationList').innerHTML = notes.map(n => '<li>' + escapeHtml(n) + '。</li>').join('');
+          } else {
+            contamBox.classList.add('hidden');
+          }
         }
       }
 
@@ -2437,6 +2689,53 @@
         document.getElementById('plDdayBadge').textContent = diffDays >= 0 ? 'D-' + diffDays : 'D+' + Math.abs(diffDays);
       }
 
+      // 날짜 이동 (순수 함수, YYYY-MM-DD)
+      function passShiftDate(dateStr, delta) {
+        const d = new Date(dateStr + 'T00:00:00');
+        if (isNaN(d.getTime())) return dateStr;
+        d.setDate(d.getDate() + delta);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      // PassLoop 학습 통계 (순수 함수): 총 카드·오늘 복습 완료/예정·연속 학습일·카드별 정답률 (C1)
+      function computePassStats(cards, log, today) {
+        const entries = Array.isArray(log) ? log : [];
+        const days = new Set(entries.map(e => e.date));
+        let streak = 0;
+        let cursor = today;
+        if (!days.has(cursor)) cursor = passShiftDate(cursor, -1);
+        while (days.has(cursor)) { streak += 1; cursor = passShiftDate(cursor, -1); }
+        const perCard = {};
+        entries.forEach(e => {
+          if (!perCard[e.cardId]) perCard[e.cardId] = { total: 0, good: 0, rate: null };
+          perCard[e.cardId].total += 1;
+          if (e.grade === 'good' || e.grade === 'easy') perCard[e.cardId].good += 1;
+        });
+        Object.keys(perCard).forEach(id => {
+          const p = perCard[id];
+          p.rate = p.total > 0 ? Math.round(p.good / p.total * 100) : null;
+        });
+        return {
+          totalCards: (cards || []).length,
+          dueToday: (cards || []).filter(c => (c.due || '') <= today).length,
+          reviewedToday: entries.filter(e => e.date === today).length,
+          totalReviews: entries.length,
+          streak,
+          perCard
+        };
+      }
+
+      // 카드별 통계 CSV (순수 함수)
+      function passStatsToCsv(cards, stats) {
+        const esc = v => '"' + String(v == null ? '' : v).split('"').join('""') + '"';
+        const lines = ['카드,덱,복습 횟수,순조(보통+완벽) 횟수,정답률(%),다음 복습일,마스터'];
+        (cards || []).forEach(c => {
+          const p = (stats.perCard && stats.perCard[c.id]) || { total: 0, good: 0, rate: null };
+          lines.push([esc(c.front), esc(DECK_LABELS[c.deck] || c.deck), p.total, p.good, p.rate == null ? '' : p.rate, c.due || '', c.mastered ? '완료' : ''].join(','));
+        });
+        return lines.join('\n');
+      }
+
       function renderPassLoop() {
         if (state.passReviewDate !== todayStr()) {
           state.passReviewDate = todayStr();
@@ -2471,6 +2770,29 @@
         const masteredAll = state.passCards.filter(c => c.mastered).length;
         document.getElementById('plReviewedToday').textContent = state.passReviewedToday;
         document.getElementById('plMasteredCount').textContent = masteredAll;
+
+        // 학습 통계 (C1)
+        const pStats = computePassStats(state.passCards, state.passReviewLog || [], todayStr());
+        const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        setText('psTotalCards', pStats.totalCards);
+        setText('psReviewedToday', pStats.reviewedToday);
+        setText('psDueToday', pStats.dueToday);
+        setText('psStreak', pStats.streak + '일');
+        const weakEl = document.getElementById('psWeakList');
+        if (weakEl) {
+          const reviewed = state.passCards
+            .filter(c => pStats.perCard[c.id] && pStats.perCard[c.id].total > 0)
+            .sort((a, b) => pStats.perCard[a.id].rate - pStats.perCard[b.id].rate)
+            .slice(0, 5);
+          weakEl.innerHTML = reviewed.length === 0
+            ? '<p class="text-xs text-slate-400">아직 채점 기록이 없습니다. 카드를 복습하면 정답률이 낮은 카드부터 여기에 표시됩니다.</p>'
+            : '<p class="text-[11px] font-semibold text-slate-500">정답률이 낮은 카드</p>' + reviewed.map(c => {
+                const p = pStats.perCard[c.id];
+                return '<div class="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-slate-50 border border-slate-100">' +
+                  '<span class="font-medium text-slate-700 truncate mr-2">' + escapeHtml(c.front) + '</span>' +
+                  '<span class="shrink-0 ' + (p.rate < 50 ? 'text-rose-600' : 'text-slate-600') + ' font-semibold">정답률 ' + p.rate + '% (' + p.total + '회)</span></div>';
+              }).join('');
+        }
 
         if (deckCards.length === 0) {
           document.getElementById('plCardFront').textContent = '이 덱에 카드가 없습니다.';
@@ -2531,6 +2853,22 @@
         document.getElementById('btnShowAnswer').classList.add('hidden');
       });
 
+      document.getElementById('btnPassStatsCsv').addEventListener('click', () => {
+        migratePassCards();
+        const stats = computePassStats(state.passCards, state.passReviewLog || [], todayStr());
+        const csv = '﻿' + passStatsToCsv(state.passCards, stats);
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'passloop-stats-' + todayStr() + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('카드별 통계를 CSV로 내보냈습니다.');
+      });
+
       document.querySelectorAll('.pl-grade-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           migratePassCards();
@@ -2568,6 +2906,9 @@
           }
           markUserData();
           state.passReviewedToday += 1;
+          if (!Array.isArray(state.passReviewLog)) state.passReviewLog = [];
+          state.passReviewLog.push({ date: today, cardId: card.id, grade, deck: card.deck });
+          if (state.passReviewLog.length > 5000) state.passReviewLog = state.passReviewLog.slice(-5000);
           saveState();
           renderPassLoop();
         });
@@ -3144,6 +3485,56 @@
           ]
         },
         {
+          id: 'topik-read-2',
+          exam: 'TOPIK I',
+          title: 'TOPIK I PBT 읽기 2세트',
+          desc: '읽기 40문항 · 60분 · TOPIK I PBT(지필시험) 기준',
+          minutes: 60,
+          weighted: true,
+          questions: [
+            { q: '오늘은 날씨가 추워요. ( )을 입으세요.', c: ['코트', '반바지', '수영복', '모자'], a: 0, pts: 2, e: 'On a cold day you wear a coat (코트) with 입다. A hat (모자) takes 쓰다, not 입다, and shorts or a swimsuit do not fit cold weather.' },
+            { q: '저는 어제 너무 피곤해서 일찍 ( ).', c: ['잤어요', '먹었어요', '샀어요', '만났어요'], a: 0, pts: 2, e: '“피곤해서” (because I was tired) leads naturally to going to bed early: 잤어요 (slept).' },
+            { q: '가: 이 가방은 얼마예요?\n나: 만 ( )이에요.', c: ['원', '개', '명', '시'], a: 0, pts: 2, e: 'Prices are counted in 원 (won). 개 counts things, 명 counts people, and 시 is a time of day.' },
+            { q: '저는 한국 친구를 ( ) 한국말을 연습해요.', c: ['만나서', '만나면', '만나지만', '만나요'], a: 0, pts: 2, e: '“-아서/어서” links actions in sequence: “I meet my Korean friend and (then) practice Korean.”' },
+            { q: '이 식당은 음식이 ( ). 그래서 사람이 많아요.', c: ['맛있어요', '비싸요', '멀어요', '시끄러워요'], a: 0, pts: 2, e: 'Many customers come because the food is delicious (맛있다). Expensive, far, or noisy would not explain a crowd.' },
+            { q: '저는 아침에 보통 빵( ) 우유를 먹어요.', c: ['과', '를', '에', '도'], a: 0, pts: 2, e: 'After a final consonant, “and” is 과: 빵과 우유 (bread and milk). 와 is used after a vowel.' },
+            { q: '주말에 백화점에 ( ) 싶어요. 옷을 사고 싶어요.', c: ['가고', '오고', '자고', '먹고'], a: 0, pts: 2, e: 'Wanting to buy clothes at a department store means “가고 싶어요” (I want to go).' },
+            { q: '이 약은 하루에 세 ( ) 드세요.', c: ['번', '개', '명', '잔'], a: 0, pts: 2, e: 'Times or occurrences are counted with 번: 세 번 = three times a day.' },
+            { q: '저는 운동을 좋아해서 매일 공원에서 ( ).', c: ['달려요', '자요', '사요', '읽어요'], a: 0, pts: 2, e: 'Liking exercise and going to the park every day points to running (달리다).' },
+            { q: '저는 오늘 기분이 ( ). 친구에게 선물을 받았어요.', c: ['좋아요', '나빠요', '바빠요', '아파요'], a: 0, pts: 2, e: 'Receiving a gift from a friend makes you feel good (좋아요).' },
+            { p: '[ 우체국 안내 ]\n우체국은 월요일부터 금요일까지 오전 9시부터 오후 6시까지 엽니다. 토요일은 오전 9시부터 오후 1시까지 열고, 일요일과 공휴일은 쉽니다.', q: '이 안내문의 내용과 같은 것은 무엇입니까?', c: ['토요일은 오후 여섯 시까지 엽니다.', '일요일과 공휴일은 쉽니다.', '평일은 오전 여덟 시에 엽니다.', '토요일은 쉽니다.'], a: 1, pts: 2, e: 'The notice says the post office is closed on Sundays and public holidays (일요일과 공휴일은 쉽니다). Saturday hours end at 1 p.m., and weekday opening is 9 a.m.' },
+            { p: '수아 씨, 내일 오후에 같이 도서관에서 공부할래요? 저는 두 시쯤 도서관에 갈 거예요. 책을 빌리고 싶으면 학생증을 가져오세요. — 지민', q: '지민 씨는 왜 수아 씨에게 메시지를 보냈습니까?', c: ['책을 빌려 달라고', '같이 공부하자고 제안하려고', '학생증을 달라고', '약속을 취소하려고'], a: 1, pts: 2, e: 'Ji-min suggests studying together at the library tomorrow afternoon (같이 도서관에서 공부할래요?). The student card is only a reminder, not a request.' },
+            { p: '[ 시내버스 운행 시간 ]\n첫차: 오전 6시\n막차: 오후 11시\n운행 간격: 15분', q: '버스는 몇 분마다 옵니까?', c: ['6분', '11분', '15분', '30분'], a: 2, pts: 2, e: 'The 운행 간격 (interval between buses) is 15 minutes. 6 and 11 are the first and last bus times.' },
+            { p: '저는 고양이를 키웁니다. 고양이 이름은 나비입니다. 나비는 매일 아침 저를 깨웁니다. 그리고 창문 앞에서 새를 봅니다.', q: '나비는 아침에 무엇을 합니까?', c: ['밥을 먹습니다.', '글쓴이를 깨웁니다.', '밖에서 놉니다.', '잠을 잡니다.'], a: 1, pts: 2, e: 'The text says Nabi wakes the writer every morning (매일 아침 저를 깨웁니다). Watching birds at the window is not limited to the morning.' },
+            { p: '[ 공원 이용 안내 ]\n공원에서는 자전거를 탈 수 없습니다. 개와 함께 들어갈 수 있지만, 개는 줄을 꼭 해야 합니다. 쓰레기는 쓰레기통에 버려 주세요.', q: '이 안내문의 내용과 다른 것은 무엇입니까?', c: ['자전거를 탈 수 없습니다.', '개를 데리고 들어갈 수 있습니다.', '개는 줄을 안 해도 됩니다.', '쓰레기는 쓰레기통에 버려야 합니다.'], a: 2, pts: 2, e: 'Dogs must be on a leash (개는 줄을 꼭 해야 합니다), so “개는 줄을 안 해도 됩니다” is the statement that differs.' },
+            { p: '[ 주말 날씨 ]\n토요일은 맑고 따뜻하겠습니다. 일요일은 오후부터 비가 오겠습니다. 일요일에 외출할 때는 우산을 준비하세요.', q: '일요일의 날씨는 어떻습니까?', c: ['맑고 따뜻합니다.', '오후부터 비가 옵니다.', '눈이 옵니다.', '바람이 강합니다.'], a: 1, pts: 2, e: 'For Sunday, rain is forecast from the afternoon (오후부터 비가 오겠습니다). Clear and warm describes Saturday.' },
+            { p: '준호야, 엄마는 오늘 저녁에 늦게 집에 갈 거야. 냉장고에 김치찌개가 있으니까 데워서 먹어. 숙제도 잊지 마. — 엄마', q: '준호는 저녁에 무엇을 먹습니까?', c: ['김치찌개', '비빔밥', '라면', '피자'], a: 0, pts: 2, e: 'His mother tells him to heat up the kimchi stew in the refrigerator (냉장고에 김치찌개가 있으니까 데워서 먹어).' },
+            { p: '[ 서점 할인 안내 ]\n이번 달에는 모든 소설책을 20% 할인합니다. 학생은 학생증을 보여 주면 추가로 10% 할인받을 수 있습니다.', q: '이 안내문의 내용과 같은 것은 무엇입니까?', c: ['모든 책을 20% 할인합니다.', '학생은 추가 할인을 받을 수 있습니다.', '할인은 다음 달부터 합니다.', '학생증이 없어도 추가 할인을 받습니다.'], a: 1, pts: 2, e: 'Students who show a student ID get an extra 10% off (추가로 10% 할인). The discount covers novels (소설책), not all books, and runs this month.' },
+            { p: '제 동생은 대학생입니다. 동생은 학교 근처에서 혼자 삽니다. 주말마다 우리 집에 와서 같이 저녁을 먹습니다.', q: '동생은 어디에서 삽니까?', c: ['학교 근처에서 혼자', '부모님과 같이', '기숙사에서', '친구 집에서'], a: 0, pts: 2, e: 'The text says the younger sibling lives alone near the school (학교 근처에서 혼자 삽니다).' },
+            { p: '[ 영화관 안내 ]\n영화 시작 10분 후에는 들어갈 수 없습니다. 영화관 안에서는 사진을 찍을 수 없습니다. 음식은 로비에서만 먹을 수 있습니다.', q: '이 안내문의 내용과 같은 것은 무엇입니까?', c: ['영화가 시작한 후에 들어갈 수 있습니다.', '영화관 안에서 사진을 찍을 수 없습니다.', '로비에서 영화를 봅니다.', '음식은 어디에서나 먹을 수 있습니다.'], a: 1, pts: 2, e: 'Photography is not allowed inside the theater (영화관 안에서는 사진을 찍을 수 없습니다). Entry closes 10 minutes after the film starts, and food is allowed only in the lobby.' },
+            { p: '서울의 지하철은 아주 편리합니다. 지하철역은 서울 곳곳에 있어서 어디든지 쉽게 갈 수 있습니다. 교통카드로 갈아탈 수도 있어서 좋습니다. 아침 출근 시간에는 사람이 너무 많아서 조금 불편합니다. 그래도 많은 사람들이 지하철을 이용합니다.', q: '이 글의 내용과 같은 것은 무엇입니까?', c: ['지하철역은 서울에 적습니다.', '교통카드로 갈아탈 수 있습니다.', '출근 시간에도 사람이 적습니다.', '사람들은 지하철을 이용하지 않습니다.'], a: 1, pts: 3, e: 'The text says you can transfer with a transport card (교통카드로 갈아탈 수도 있어서). Stations are everywhere, and rush hour is crowded, not empty.' },
+            { p: '서울의 지하철은 아주 편리합니다. 지하철역은 서울 곳곳에 있어서 어디든지 쉽게 갈 수 있습니다. 교통카드로 갈아탈 수도 있어서 좋습니다. 아침 출근 시간에는 사람이 너무 많아서 조금 불편합니다. 그래도 많은 사람들이 지하철을 이용합니다.', q: '아침 출근 시간에 지하철은 어떻습니까?', c: ['사람이 많아서 불편합니다.', '요금이 비쌉니다.', '운행하지 않습니다.', '아주 한적합니다.'], a: 0, pts: 3, e: 'During the morning commute there are so many people that it is a little uncomfortable (사람이 너무 많아서 조금 불편합니다).' },
+            { p: '제 고향은 부산입니다. 부산은 바다로 유명한 도시입니다. 여름에는 많은 사람들이 해운대 바다에 놀러 옵니다. 부산 사람들은 매운 음식을 잘 먹습니다. 저는 지금 서울에서 일하지만, 명절마다 부산에 가서 가족을 만납니다.', q: '글쓴이의 고향은 어디입니까?', c: ['서울', '부산', '대구', '광주'], a: 1, pts: 3, e: 'The first sentence says his hometown is Busan (제 고향은 부산입니다). Seoul is where he works now.' },
+            { p: '제 고향은 부산입니다. 부산은 바다로 유명한 도시입니다. 여름에는 많은 사람들이 해운대 바다에 놀러 옵니다. 부산 사람들은 매운 음식을 잘 먹습니다. 저는 지금 서울에서 일하지만, 명절마다 부산에 가서 가족을 만납니다.', q: '부산에 대한 설명으로 알맞은 것은 무엇입니까?', c: ['겨울 풍경으로 유명합니다.', '바다로 유명합니다.', '매운 음식을 못 먹습니다.', '명절에는 사람이 없습니다.'], a: 1, pts: 3, e: 'Busan is famous for the sea (바다로 유명한 도시입니다), and its people eat spicy food well.' },
+            { p: '저는 건강을 위해서 매일 아침 일찍 일어납니다. 먼저 물 한 잔을 마시고, 집 근처 강가에서 삼십 분 동안 걷습니다. 걷는 운동은 돈이 들지 않고 누구나 쉽게 할 수 있어서 좋습니다. 주말에는 친구와 함께 등산도 합니다. 운동을 시작한 후로 몸이 가벼워지고 잠도 잘 옵니다.', q: '이 사람은 아침에 무엇을 합니까?', c: ['등산을 합니다.', '강가에서 걷습니다.', '수영을 합니다.', '자전거를 탑니다.'], a: 1, pts: 3, e: 'Every morning he walks for thirty minutes by the river near his home (강가에서 삼십 분 동안 걷습니다). Hiking is a weekend activity.' },
+            { p: '저는 건강을 위해서 매일 아침 일찍 일어납니다. 먼저 물 한 잔을 마시고, 집 근처 강가에서 삼십 분 동안 걷습니다. 걷는 운동은 돈이 들지 않고 누구나 쉽게 할 수 있어서 좋습니다. 주말에는 친구와 함께 등산도 합니다. 운동을 시작한 후로 몸이 가벼워지고 잠도 잘 옵니다.', q: '걷는 운동의 좋은 점이 아닌 것은 무엇입니까?', c: ['돈이 들지 않습니다.', '누구나 쉽게 할 수 있습니다.', '빨리 달릴 수 있습니다.', '몸이 가벼워집니다.'], a: 2, pts: 3, e: 'Free of cost, easy for anyone, and a lighter body are all mentioned. Running fast is never mentioned as a benefit of walking.' },
+            { p: '김치는 한국의 대표적인 음식입니다. 배추나 무로 만들고, 고춧가루와 마늘을 넣어서 맵습니다. 김치는 그냥 먹기도 하고, 김치찌개나 김치볶음밥처럼 요리에 사용하기도 합니다. 한국 사람들은 김치가 건강에 좋다고 생각합니다. 최근에는 외국에서도 김치를 먹는 사람들이 많아졌습니다.', q: '김치에 대한 설명으로 알맞은 것은 무엇입니까?', c: ['김치는 달콤합니다.', '김치는 요리에 사용하기도 합니다.', '김치는 고기로 만듭니다.', '김치는 한국에서만 먹습니다.'], a: 1, pts: 3, e: 'Kimchi is also used in cooking, in dishes like kimchi stew and kimchi fried rice (요리에 사용하기도 합니다). It is spicy, made from cabbage or radish, and now eaten abroad too.' },
+            { p: '김치는 한국의 대표적인 음식입니다. 배추나 무로 만들고, 고춧가루와 마늘을 넣어서 맵습니다. 김치는 그냥 먹기도 하고, 김치찌개나 김치볶음밥처럼 요리에 사용하기도 합니다. 한국 사람들은 김치가 건강에 좋다고 생각합니다. 최근에는 외국에서도 김치를 먹는 사람들이 많아졌습니다.', q: '김치를 만드는 재료가 아닌 것은 무엇입니까?', c: ['배추', '무', '고춧가루', '초콜릿'], a: 3, pts: 3, e: 'Cabbage (배추), radish (무), and chili powder (고춧가루) are named as ingredients. Chocolate is not.' },
+            { p: '민준 씨는 은행에서 일합니다. 아침 아홉 시부터 저녁 여섯 시까지 일합니다. 오전에는 손님을 만나고, 오후에는 서류 일을 합니다. 일이 힘들 때도 있지만, 동료들이 친절해서 즐겁게 일합니다. 민준 씨는 이번 휴가에 쉬면서 여행을 가고 싶어 합니다.', q: '민준 씨는 오후에 무엇을 합니까?', c: ['손님을 만납니다.', '서류 일을 합니다.', '여행을 갑니다.', '집에서 쉽니다.'], a: 1, pts: 3, e: 'In the afternoon he does paperwork (오후에는 서류 일을 합니다). Meeting customers is his morning work.' },
+            { p: '민준 씨는 은행에서 일합니다. 아침 아홉 시부터 저녁 여섯 시까지 일합니다. 오전에는 손님을 만나고, 오후에는 서류 일을 합니다. 일이 힘들 때도 있지만, 동료들이 친절해서 즐겁게 일합니다. 민준 씨는 이번 휴가에 쉬면서 여행을 가고 싶어 합니다.', q: '민준 씨가 즐겁게 일하는 이유는 무엇입니까?', c: ['일이 쉽기 때문에', '월급이 많기 때문에', '동료들이 친절하기 때문에', '휴가가 길기 때문에'], a: 2, pts: 3, e: 'He works happily because his colleagues are kind (동료들이 친절해서 즐겁게 일합니다), even though the work is sometimes hard.' },
+            { p: '지난 여름에 저는 제주도에 다녀왔습니다. 제주도는 한국의 남쪽에 있는 큰 섬입니다. 저는 한라산에 올라가고, 바다에서 수영도 했습니다. 제주도의 귤과 흑돼지가 아주 맛있었습니다. 바람이 많이 불었지만 날씨가 맑아서 여행하기 좋았습니다.', q: '제주도에서 하지 않은 것은 무엇입니까?', c: ['산에 올라갔습니다.', '바다에서 수영했습니다.', '스키를 탔습니다.', '귤을 먹었습니다.'], a: 2, pts: 3, e: 'He climbed Mt. Halla, swam in the sea, and enjoyed Jeju tangerines. Skiing is impossible in the summer trip described.' },
+            { p: '지난 여름에 저는 제주도에 다녀왔습니다. 제주도는 한국의 남쪽에 있는 큰 섬입니다. 저는 한라산에 올라가고, 바다에서 수영도 했습니다. 제주도의 귤과 흑돼지가 아주 맛있었습니다. 바람이 많이 불었지만 날씨가 맑아서 여행하기 좋았습니다.', q: '제주도 여행의 날씨는 어떻습니까?', c: ['비가 많이 왔습니다.', '바람이 불었지만 맑았습니다.', '눈이 왔습니다.', '흐리고 추웠습니다.'], a: 1, pts: 3, e: 'It was windy but clear (바람이 많이 불었지만 날씨가 맑아서), which made it good for traveling.' },
+            { p: '요즘 사람들은 스마트폰을 많이 사용합니다. 전화뿐만 아니라 사진, 음악, 지도 등 여러 가지 일을 스마트폰으로 할 수 있습니다. 하지만 스마트폰을 너무 오래 보면 눈이 나빠질 수 있습니다. 그래서 한 시간에 한 번씩 눈을 쉬게 하는 것이 좋습니다.', q: '스마트폰을 너무 오래 보면 어떻게 됩니까?', c: ['눈이 나빠질 수 있습니다.', '귀가 아파집니다.', '키가 커집니다.', '잠이 잘 옵니다.'], a: 0, pts: 3, e: 'Looking at a smartphone too long can harm your eyes (눈이 나빠질 수 있습니다). That is why resting them every hour is recommended.' },
+            { p: '요즘 사람들은 스마트폰을 많이 사용합니다. 전화뿐만 아니라 사진, 음악, 지도 등 여러 가지 일을 스마트폰으로 할 수 있습니다. 하지만 스마트폰을 너무 오래 보면 눈이 나빠질 수 있습니다. 그래서 한 시간에 한 번씩 눈을 쉬게 하는 것이 좋습니다.', q: '이 글에서 권하는 것은 무엇입니까?', c: ['스마트폰을 사지 마세요.', '한 시간에 한 번 눈을 쉬게 하세요.', '사진을 많이 찍으세요.', '음악을 자주 들으세요.'], a: 1, pts: 3, e: 'The advice is to rest your eyes once every hour (한 시간에 한 번씩 눈을 쉬게 하는 것이 좋습니다).' },
+            { p: '저는 새로 이사한 아파트에서 좋은 이웃을 만났습니다. 옆집 아주머니는 제가 아플 때 약을 사다 주셨습니다. 저는 아주머니께 감사해서 주말에 떡을 만들어 드렸습니다. 좋은 이웃이 있으면 생활이 더 행복해집니다.', q: '글쓴이는 아주머니께 왜 떡을 만들어 드렸습니까?', c: ['생일이라서', '감사해서', '이사 선물로 팔려고', '떡이 남아서'], a: 1, pts: 3, e: 'He made rice cakes for her out of gratitude (아주머니께 감사해서), after she bought medicine for him when he was sick.' },
+            { p: '저는 새로 이사한 아파트에서 좋은 이웃을 만났습니다. 옆집 아주머니는 제가 아플 때 약을 사다 주셨습니다. 저는 아주머니께 감사해서 주말에 떡을 만들어 드렸습니다. 좋은 이웃이 있으면 생활이 더 행복해집니다.', q: '이 글의 중심 생각으로 알맞은 것은 무엇입니까?', c: ['아파트 생활은 불편합니다.', '좋은 이웃이 있으면 행복합니다.', '떡 만들기는 어렵습니다.', '약은 비쌉니다.'], a: 1, pts: 3, e: 'The closing sentence states the main idea: life is happier with good neighbors (좋은 이웃이 있으면 생활이 더 행복해집니다).' },
+            { p: '한국 드라마는 세계 여러 나라에서 인기가 많습니다. 외국 사람들은 드라마를 보면서 한국어와 한국 문화를 배웁니다. 드라마에 나온 음식을 직접 만들어 먹는 사람도 있습니다. 한국어를 배우는 학생들은 드라마 대사를 따라 말하면서 발음을 연습합니다.', q: '외국 사람들은 드라마를 보면서 무엇을 배웁니까?', c: ['요리만 배웁니다.', '한국어와 한국 문화를 배웁니다.', '운전을 배웁니다.', '춤만 배웁니다.'], a: 1, pts: 3, e: 'Viewers abroad learn the Korean language and culture through dramas (한국어와 한국 문화를 배웁니다). Cooking drama food is something some viewers do, not the learning goal stated.' },
+            { p: '한국 드라마는 세계 여러 나라에서 인기가 많습니다. 외국 사람들은 드라마를 보면서 한국어와 한국 문화를 배웁니다. 드라마에 나온 음식을 직접 만들어 먹는 사람도 있습니다. 한국어를 배우는 학생들은 드라마 대사를 따라 말하면서 발음을 연습합니다.', q: '학생들은 발음을 어떻게 연습합니까?', c: ['노래를 부르면서', '대사를 따라 말하면서', '책을 소리 내어 읽으면서', '라디오를 들으면서'], a: 1, pts: 3, e: 'Students practice pronunciation by repeating the drama lines after the actors (드라마 대사를 따라 말하면서 발음을 연습합니다).' },
+            { p: '환경을 보호하려면 작은 습관이 중요합니다. 장을 볼 때는 비닐봉지 대신 장바구니를 사용하세요. 물을 사용할 때는 아껴 쓰고, 사용하지 않는 전기 제품은 꺼 두는 것이 좋습니다. 이런 작은 실천이 모이면 지구가 더 깨끗해집니다.', q: '이 글의 내용과 같은 것은 무엇입니까?', c: ['비닐봉지를 많이 사용하세요.', '장바구니를 사용하는 것이 좋습니다.', '전기는 항상 켜 두세요.', '물은 많이 쓰세요.'], a: 1, pts: 3, e: 'Using a shopping basket instead of plastic bags (비닐봉지 대신 장바구니를 사용하세요) is one of the habits the text recommends.' },
+            { p: '환경을 보호하려면 작은 습관이 중요합니다. 장을 볼 때는 비닐봉지 대신 장바구니를 사용하세요. 물을 사용할 때는 아껴 쓰고, 사용하지 않는 전기 제품은 꺼 두는 것이 좋습니다. 이런 작은 실천이 모이면 지구가 더 깨끗해집니다.', q: '이 글을 쓴 목적은 무엇입니까?', c: ['장바구니를 팔려고', '환경 보호 방법을 알려 주려고', '전기 제품을 소개하려고', '시장 위치를 알려 주려고'], a: 1, pts: 3, e: 'The passage introduces small everyday habits for protecting the environment, so its purpose is to explain how to protect it.' }
+          ]
+        },
+        {
           id: 'jlpt-vocab',
           exam: 'JLPT N5',
           title: 'JLPT N5 언어지식 (문자·어휘)',
@@ -3205,6 +3596,147 @@
             { p: 'ケンさんへ\n来週の 土曜日、私の 家で パーティーを します。時間は 三時から です。食べ物を 作りますから、何も 持って 来なくて いいです。駅に 着いたら、電話して ください。迎えに 行きます。 — ミキ', q: 'パーティーは いつ、何時から ですか。', c: ['来週の 土曜日、三時', '今週の 土曜日、三時', '来週の 日曜日、三時', '来週の 土曜日、五時'], a: 0, e: '메일에 “来週の土曜日”“三時から”라고 쓰여 있습니다.' },
             { p: 'ケンさんへ\n来週の 土曜日、私の 家で パーティーを します。時間は 三時から です。食べ物を 作りますから、何も 持って 来なくて いいです。駅に 着いたら、電話して ください。迎えに 行きます。 — ミキ', q: 'ケンさんは 何を 持って 行きますか。', c: ['食べ物', '飲み物', 'プレゼント', '何も 持って 行かなくて いいです'], a: 3, e: '메일에 “食べ物を作りますから、何も持って来なくて いいです”라고 쓰여 있습니다.' }
           ]
+        },
+        {
+          id: 'jlpt-vocab-2',
+          exam: 'JLPT N5',
+          title: 'JLPT N5 언어지식 (문자·어휘) 2세트',
+          desc: '약 21문항 · 20분 · 공식 시험은 회차별 문항 수가 변동될 수 있습니다',
+          minutes: 20,
+          weighted: false,
+          questions: [
+            { q: '私は ＿＿＿ に 聞きました。\n（＿＿＿の読み方）', p: '先生', c: ['せんせい', 'せんしょう', 'せんせ', 'せんじょう'], a: 0, e: '「先生」는 「せんせい」라고 읽습니다. 先(せん) + 生(せい)의 음독입니다.' },
+            { q: '＿＿＿ に 乗ります。\n（＿＿＿の読み方）', p: '車', c: ['くるま', 'しゃ', 'くるも', 'ちゃ'], a: 0, e: '「車」를 단독으로 읽을 때는 훈독 「くるま」입니다. “타다”는 「車に乗る」로 씁니다.' },
+            { q: 'この 犬は ＿＿＿ です。\n（＿＿＿の読み方）', p: '大きい', c: ['おおきい', 'だいきい', 'おうきい', 'おおぎい'], a: 0, e: '「大きい」는 「おおきい」라고 읽습니다. 大의 훈독은 「おお」입니다.' },
+            { q: 'この 店の 服は ＿＿＿ です。\n（＿＿＿の読み方）', p: '安い', c: ['やすい', 'あんい', 'やすしい', 'あすい'], a: 0, e: '「安い」는 「やすい」라고 읽습니다. “싸다”는 뜻의 형용사입니다.' },
+            { q: '＿＿＿ を 書いて ください。\n（＿＿＿の読み方）', p: '名前', c: ['なまえ', 'なもえ', 'めいまえ', 'なまへ'], a: 0, e: '「名前」는 「なまえ」라고 읽습니다. 名(な) + 前(まえ)의 훈독 조합입니다.' },
+            { q: '＿＿＿ 学校へ 行きます。\n（＿＿＿の読み方）', p: '毎日', c: ['まいにち', 'まいじつ', 'まいにき', 'まいひ'], a: 0, e: '「毎日」는 「まいにち」라고 읽습니다. 毎(まい) + 日(にち)입니다.' },
+            { q: '＿＿＿ は 三時です。\n（＿＿＿の読み方）', p: '今', c: ['いま', 'こん', 'きん', 'いも'], a: 0, e: '“지금”을 뜻하는 「今」의 훈독은 「いま」입니다. 「こん」은 今月(こんげつ) 등에서 쓰는 음독입니다.' },
+            { q: '公園に ＿＿＿ が 咲いて います。\n（＿＿＿の読み方）', p: '花', c: ['はな', 'か', 'はの', 'ばな'], a: 0, e: '「花」의 훈독은 「はな」입니다. 花が咲く = “꽃이 피다”입니다.' },
+            { q: '私は ＿＿＿ に 日本語を 習います。\n（＿＿＿の漢字）', p: 'せんせい', c: ['先制', '先生', '生先', '宣誓'], a: 1, e: '「せんせい」는 「先生」로 씁니다. 先制(선수 치기)·宣誓(선서)는 다른 단어입니다.' },
+            { q: '＿＿＿ を つけて ください。\n（＿＿＿の漢字）', p: 'でんき', c: ['電気', '電元', '伝気', '電矢'], a: 0, e: '“전기·전등”의 「でんき」는 「電気」로 씁니다. 電気をつける = “불을 켜다”입니다.' },
+            { q: '＿＿＿ 靴を 買いました。\n（＿＿＿の漢字）', p: 'あたらしい', c: ['新い', '新しい', '新らしい', '安しい'], a: 1, e: '「あたらしい」는 「新しい」로 씁니다. 新(あたら) + しい의 표기입니다.' },
+            { q: '日本の ＿＿＿ が 好きです。\n（＿＿＿の漢字）', p: 'たべもの', c: ['食分', '食べ物', '食品物', '食者'], a: 1, e: '「たべもの」는 「食べ物」로 씁니다. 食べる(먹다) + 物(것)의 합성어입니다.' },
+            { q: '朝ごはんの 前に、（ ）を みがきます。', c: ['歯', '髪', '手', '顔'], a: 0, e: '“닦다(みがく)”의 목적어로 아침에 닦는 것은 「歯(치아)」입니다. 髪·顔는 「洗う」를 씁니다.' },
+            { q: '雨が 降って いますから、（ ）を さして 行きましょう。', c: ['傘', '帽子', '靴', '鞄'], a: 0, e: '비를 피하려고 “쓰는(さす)” 것은 「傘(우산)」입니다. 傘をさす가 정해진 표현입니다.' },
+            { q: 'この 問題は （ ）です。すぐ 分かります。', c: ['簡単', '複雑', '有名', '大切'], a: 0, e: '“곧바로 알 수 있다”는 결과로 이어지므로 「簡単(간단하다)」이 맞습니다. 複雑(복잡하다)는 반대입니다.' },
+            { q: '彼は 歌が （ ）です。コンサートで 歌います。', c: ['上手', '有名', '元気', '静か'], a: 0, e: '콘서트에서 노래할 정도로 잘한다는 뜻이므로 「上手(능숙하다)」가 맞습니다.' },
+            { q: '今日は 暑いです。エアコンを （ ）ください。', c: ['つけて', 'けして', 'あけて', 'しめて'], a: 0, e: '더우므로 에어컨을 “켜(つけて)” 달라는 요청이 자연스럽습니다. けして는 끄는 것입니다.' },
+            { q: 'この 荷物は （ ）です。一人で 持てません。', c: ['重い', '軽い', '高い', '早い'], a: 0, e: '혼자 들 수 없다는 결과로 이어지므로 「重い(무겁다)」가 맞습니다. 軽い(가볍다)는 반대입니다.' },
+            { q: 'この 部屋は 静かです。\n（静かと だいたい おなじ いみの ぶん）', c: ['この 部屋は うるさいです。', 'この 部屋は 音が しません。', 'この 部屋は 狭いです。', 'この 部屋は 暗いです。'], a: 1, e: '「静か(조용하다)」는 “소리가 나지 않는다”는 뜻의 「音がしません」과 거의 같은 의미입니다.' },
+            { q: '彼女は 親切です。\n（親切と だいたい おなじ いみ）', c: ['彼女は 優しいです。', '彼女は 忙しいです。', '彼女は 有名です。', '彼女は 元気です。'], a: 0, e: '「親切(친절하다)」는 「優しい(상냥하다·다정하다)」와 거의 같은 의미로 말할 수 있습니다.' },
+            { q: 'この 店は 駅から 近いです。\n（近いと だいたい おなじ いみの ぶん）', c: ['この 店は 駅から 遠いです。', 'この 店は 駅の そばです。', 'この 店は 駅の 中です。', 'この 店は 新しいです。'], a: 1, e: '「駅から近い」는 “역 옆·근처”라는 뜻의 「駅のそばです」와 거의 같은 의미입니다.' }
+          ]
+        },
+        {
+          id: 'jlpt-grammar-2',
+          exam: 'JLPT N5',
+          title: 'JLPT N5 언어지식 (문법)·독해 2세트',
+          desc: '약 22문항 · 40분 · 공식 시험은 회차별 문항 수가 변동될 수 있습니다',
+          minutes: 40,
+          weighted: false,
+          questions: [
+            { q: '私は 図書館（ ）勉強します。', c: ['で', 'に', 'を', 'へ'], a: 0, e: '동작이 이루어지는 장소에는 「で」를 씁니다. 図書館で勉強します.' },
+            { q: '電車は バス（ ）速いです。', c: ['より', 'から', 'まで', 'にも'], a: 0, e: '비교의 기준은 「より」로 나타냅니다. バスより速い = “버스보다 빠르다”입니다.' },
+            { q: '私は 日本へ （ ）たいです。', c: ['行き', '行く', '行って', '行った'], a: 0, e: '희망을 나타내는 「〜たい」 앞에서는 ます형 어간을 씁니다. 行く → 行きたいです.' },
+            { q: 'ここに 名前を （ ）ください。', c: ['書いて', '書く', '書きて', '書いた'], a: 0, e: '요청 표현 「〜てください」 앞에서는 て형을 씁니다. 書く → 書いてください.' },
+            { q: '私は すしを 食べ（ ）あります。', c: ['たことが', 'ることが', 'たいことが', 'てことが'], a: 0, e: '경험은 「〜たことがある」로 표현합니다. 食べたことがあります = “먹어 본 적이 있다”입니다.' },
+            { q: '明日は 早いですから、早く （ ）。', c: ['寝なければ なりません', '寝るば なりません', '寝ないば なりません', '寝てば なりません'], a: 0, e: '의무는 「〜なければ なりません」으로 표현합니다. 寝る의 ない형은 寝ない이므로 寝なければなりません이 됩니다.' },
+            { q: 'ここで 写真を （ ）いいですか。', c: ['撮っても', '撮っては', '撮るても', '撮ったても'], a: 0, e: '허가는 「〜ても いいですか」로 묻습니다. 撮る → 撮ってもいいですか.' },
+            { q: '授業中は （ ）ください。', c: ['話さないで', '話さなくて', '話しないで', '話さないて'], a: 0, e: '부정 요청은 「〜ないで ください」입니다. 話す → 話さないでください = “말하지 마세요”.' },
+            { q: '兄は 銀行に （ ）。', c: ['勤めて います', '勤める います', '勤めた います', '勤めて ある'], a: 0, e: '소속·직업 상태는 「〜て います」로 나타냅니다. 銀行に勤めています = “은행에 근무하고 있다”입니다.' },
+            { q: '音楽を 聞き（ ）、勉強します。', c: ['ながら', 'ので', 'のに', 'まで'], a: 0, e: '두 동작을 동시에 할 때는 ます형 어간 + 「ながら」를 씁니다. 聞きながら勉強します.' },
+            { q: '明日は 雨が （ ）でしょう。', c: ['降る', '降ります', '降った', '降るだ'], a: 0, e: '추측의 「でしょう」 앞에서는 보통체를 씁니다. 降るでしょう = “내릴 것입니다(아마)”입니다.' },
+            { q: 'ごはんを 食べる（ ）、手を 洗います。', c: ['前に', '後で', 'ながら', 'まで'], a: 0, e: '“~하기 전에”는 사전형 + 「前に」입니다. 食べる前に手を洗います.' },
+            { q: 'この 問題は 難し（ ）ます。', c: ['すぎ', 'すぎる', 'すぎた', 'すぎない'], a: 0, e: '“너무 ~하다”는 형용사 어간 + 「すぎます」입니다. 難しい → 難しすぎます.' },
+            { q: '私は 去年 日本へ （ ）。', c: ['来ました', '来ます', '来る', '来たい'], a: 0, e: '「去年(작년)」이라는 과거 시점이 있으므로 과거형 「来ました」가 맞습니다.' },
+            { p: '佐藤さんは 学生です。東京の 大学で 英語を 勉強して います。朝は 七時に 起きて、八時に 家を 出ます。大学まで バスで 三十分 かかります。授業は 九時から 四時までです。放課後は 図書館で 宿題を します。週に 二回、コンビニで アルバイトも します。', q: '佐藤さんは 何を 勉強して いますか。', c: ['英語', '日本語', '経済', '歴史'], a: 0, e: '본문에 “大学で英語を勉強しています”라고 쓰여 있습니다.' },
+            { p: '佐藤さんは 学生です。東京の 大学で 英語を 勉強して います。朝は 七時に 起きて、八時に 家を 出ます。大学まで バスで 三十分 かかります。授業は 九時から 四時までです。放課後は 図書館で 宿題を します。週に 二回、コンビニで アルバイトも します。', q: '大学まで どのくらい かかりますか。', c: ['七時', '九時', '三十分', '一時間'], a: 2, e: '본문에 “バスで三十分かかります”라고 쓰여 있습니다. 七時는 일어나는 시각, 九時는 수업 시작 시각입니다.' },
+            { p: '佐藤さんは 学生です。東京の 大学で 英語を 勉強して います。朝は 七時に 起きて、八時に 家を 出ます。大学まで バスで 三十分 かかります。授業は 九時から 四時までです。放課後は 図書館で 宿題を します。週に 二回、コンビニで アルバイトも します。', q: '佐藤さんは 週に 何回 アルバイトを しますか。', c: ['一回', '二回', '三回', '毎日'], a: 1, e: '본문 마지막에 “週に二回、コンビニでアルバイトもします”라고 쓰여 있습니다.' },
+            { p: '[ プールの お知らせ ]\nこの プールは 火曜日から 日曜日まで、朝 十時から 夜 八時まで 開いて います。月曜日は 休みです。料金は 大人 五百円、子ども 三百円です。水泳帽を かぶらなければ なりません。', q: 'プールが 休みの 日は いつですか。', c: ['火曜日', '日曜日', '月曜日', '毎日'], a: 2, e: '안내문에 “月曜日は休みです”라고 쓰여 있습니다. 火曜日부터 日曜日까지는 여는 날입니다.' },
+            { p: '[ プールの お知らせ ]\nこの プールは 火曜日から 日曜日まで、朝 十時から 夜 八時まで 開いて います。月曜日は 休みです。料金は 大人 五百円、子ども 三百円です。水泳帽を かぶらなければ なりません。', q: '子どもの 料金は いくらですか。', c: ['五百円', '三百円', '八百円', '無料'], a: 1, e: '안내문에 “子ども三百円”이라고 쓰여 있습니다. 五百円은 어른 요금입니다.' },
+            { p: '[ プールの お知らせ ]\nこの プールは 火曜日から 日曜日まで、朝 十時から 夜 八時まで 開いて います。月曜日は 休みです。料金は 大人 五百円、子ども 三百円です。水泳帽を かぶらなければ なりません。', q: 'プールで しなければ ならない ことは 何ですか。', c: ['水泳帽を かぶること', '早く 泳ぐこと', '八時まで 泳ぐこと', '毎日 来ること'], a: 0, e: '안내문에 “水泳帽をかぶらなければなりません”라고 쓰여 있어 수영모 착용이 의무입니다.' },
+            { p: 'ユキさんへ\n日曜日、みんなで 山へ 行きます。朝 九時に 駅前に 集まって ください。お弁当は 私が 作りますから、飲み物だけ 持って 来て ください。雨の 時は 行きません。土曜日に 電話します。 — サラ', q: '日曜日、どこへ 行きますか。', c: ['山', '海', '公園', '学校'], a: 0, e: '메일에 “みんなで山へ行きます”라고 쓰여 있습니다.' },
+            { p: 'ユキさんへ\n日曜日、みんなで 山へ 行きます。朝 九時に 駅前に 集まって ください。お弁当は 私が 作りますから、飲み物だけ 持って 来て ください。雨の 時は 行きません。土曜日に 電話します。 — サラ', q: 'ユキさんは 何を 持って 行きますか。', c: ['お弁当', '飲み物', '傘', 'お金'], a: 1, e: '메일에 “飲み物だけ持って来てください”라고 쓰여 있습니다. お弁当는 사라가 만듭니다.' }
+          ]
+        },
+        {
+          id: 'topik-listen',
+          exam: 'TOPIK I',
+          title: 'TOPIK I PBT 듣기',
+          desc: '듣기 30문항 · 40분 · 기기 음성합성으로 대본 재생 (그림 문항 제외, 상황 설명형으로 대체)',
+          minutes: 40,
+          weighted: true,
+          listening: true,
+          lang: 'ko-KR',
+          questions: [
+            { s: '남자: 지금 몇 시예요?\n여자: 세 시 반이에요.', q: '여자는 지금 몇 시라고 했습니까?', c: ['두 시 반', '세 시 반', '네 시 반', '세 시'], a: 1, pts: 3, e: 'The woman says it is 3:30 (세 시 반이에요).' },
+            { s: '여자: 이 사과는 얼마예요?\n남자: 세 개에 천 원이에요.', q: '사과는 세 개에 얼마입니까?', c: ['백 원', '오백 원', '천 원', '삼천 원'], a: 2, pts: 3, e: 'The man says three apples cost 1,000 won (세 개에 천 원이에요).' },
+            { s: '남자: 여기가 도서관이에요?\n여자: 아니요, 여기는 은행이에요. 도서관은 저쪽에 있어요.', q: '여기는 어디입니까?', c: ['도서관', '은행', '우체국', '학교'], a: 1, pts: 3, e: 'The woman says this place is a bank (여기는 은행이에요). The library is over there.' },
+            { s: '여자: 오늘 날씨가 어때요?\n남자: 비가 와요. 우산을 가져가세요.', q: '오늘 날씨는 어떻습니까?', c: ['맑습니다.', '눈이 옵니다.', '비가 옵니다.', '바람이 붑니다.'], a: 2, pts: 3, e: 'The man says it is raining (비가 와요) and advises taking an umbrella.' },
+            { s: '남자: 주말에 뭐 할 거예요?\n여자: 친구와 영화를 볼 거예요.', q: '여자는 주말에 무엇을 할 겁니까?', c: ['운동을 합니다.', '영화를 봅니다.', '여행을 갑니다.', '요리를 합니다.'], a: 1, pts: 3, e: 'She says she will watch a movie with a friend (친구와 영화를 볼 거예요).' },
+            { s: '여자: 저는 매일 아침 일곱 시에 일어나요.\n남자: 저는 여덟 시에 일어나요.', q: '여자는 몇 시에 일어납니까?', c: ['여섯 시', '일곱 시', '여덟 시', '아홉 시'], a: 1, pts: 3, e: 'The woman says she gets up at seven (일곱 시에 일어나요). Eight o’clock is the man’s time.' },
+            { s: '남자: 지영 씨, 내일 회의는 몇 시예요?\n여자: 오전 열 시예요. 회의실은 3층이에요.\n남자: 알겠어요. 자료는 제가 준비할게요.', q: '회의는 몇 시에 시작합니까?', c: ['아홉 시', '열 시', '열한 시', '세 시'], a: 1, pts: 3, e: 'The meeting is at 10 a.m. (오전 열 시예요). 3층 is the floor of the meeting room, not the time.' },
+            { s: '남자: 지영 씨, 내일 회의는 몇 시예요?\n여자: 오전 열 시예요. 회의실은 3층이에요.\n남자: 알겠어요. 자료는 제가 준비할게요.', q: '회의실은 몇 층입니까?', c: ['1층', '2층', '3층', '4층'], a: 2, pts: 3, e: 'The woman says the meeting room is on the third floor (회의실은 3층이에요).' },
+            { s: '여자: 민수 씨, 점심 먹었어요?\n남자: 아니요, 아직 안 먹었어요. 같이 먹을까요?\n여자: 좋아요. 학교 앞 식당에 가요.', q: '남자는 점심을 먹었습니까?', c: ['네, 먹었습니다.', '아니요, 아직 안 먹었습니다.', '혼자 먹었습니다.', '집에서 먹었습니다.'], a: 1, pts: 3, e: 'The man says he has not eaten yet (아직 안 먹었어요) and suggests eating together.' },
+            { s: '여자: 민수 씨, 점심 먹었어요?\n남자: 아니요, 아직 안 먹었어요. 같이 먹을까요?\n여자: 좋아요. 학교 앞 식당에 가요.', q: '두 사람은 어디에서 점심을 먹을 겁니까?', c: ['집', '학교 앞 식당', '회사 식당', '공원'], a: 1, pts: 3, e: 'The woman suggests the restaurant in front of the school (학교 앞 식당에 가요).' },
+            { s: '남자: 이 옷은 너무 커요. 작은 옷이 있어요?\n여자: 네, 여기 있어요. 입어 보세요.', q: '남자는 왜 다른 옷을 달라고 했습니까?', c: ['옷이 너무 비싸서', '옷이 너무 커서', '옷 색깔이 마음에 안 들어서', '옷이 너무 작아서'], a: 1, pts: 3, e: 'He says the clothes are too big (너무 커요) and asks whether smaller ones are available.' },
+            { s: '여자: 저는 한국말을 배우고 있어요.\n남자: 어디에서 배워요?\n여자: 대학교 어학당에서 배워요.', q: '여자는 어디에서 한국말을 배웁니까?', c: ['집에서', '대학교 어학당에서', '학원에서', '회사에서'], a: 1, pts: 3, e: 'She learns Korean at a university language institute (대학교 어학당에서 배워요).' },
+            { s: '남자: 내일 소풍을 가요. 무엇을 준비할까요?\n여자: 김밥하고 물을 준비하세요.\n남자: 과일도 살까요?\n여자: 네, 사과를 사세요.', q: '여자가 준비하라고 한 것이 아닌 것은 무엇입니까?', c: ['김밥', '물', '사과', '우산'], a: 3, pts: 3, e: 'She asks him to prepare kimbap, water, and apples. An umbrella (우산) is never mentioned.' },
+            { s: '여자: 저기요, 서울역에 어떻게 가요?\n남자: 이 버스 타세요. 세 정거장 후에 내리세요.', q: '서울역에 가려면 어떻게 해야 합니까?', c: ['지하철을 탑니다.', '버스를 타고 세 정거장 후에 내립니다.', '걸어서 갑니다.', '택시를 탑니다.'], a: 1, pts: 3, e: 'The man tells her to take this bus and get off after three stops (세 정거장 후에 내리세요).' },
+            { s: '남자: 여보세요, 지훈 씨예요?\n여자: 아니요, 저는 지훈 씨 누나예요. 지훈 씨는 지금 없어요.\n남자: 그럼 저녁에 다시 전화할게요.', q: '전화를 받은 사람은 누구입니까?', c: ['지훈 씨', '지훈 씨의 누나', '지훈 씨의 엄마', '지훈 씨의 친구'], a: 1, pts: 3, e: 'The person who answered is Ji-hun’s older sister (지훈 씨 누나예요). Ji-hun is not there.' },
+            { s: '여자: 오늘은 제 생일이에요.\n남자: 생일 축하해요! 선물을 준비했어요.\n여자: 고마워요. 저녁에 같이 밥 먹을까요?\n남자: 좋아요.', q: '오늘은 무슨 날입니까?', c: ['여자의 생일', '남자의 생일', '결혼식 날', '졸업식 날'], a: 0, pts: 3, e: 'The woman says today is her birthday (오늘은 제 생일이에요).' },
+            { s: '남자: 수진 씨, 이번 주말에 뭐 해요?\n여자: 저는 부산에 가요. 기차를 탈 거예요.\n남자: 부산에서 뭐 할 거예요?\n여자: 바다에서 수영하고, 시장에서 맛있는 음식을 먹을 거예요.\n남자: 좋겠어요. 조심히 다녀오세요.', q: '수진 씨는 부산에 어떻게 갑니까?', c: ['비행기', '기차', '버스', '배'], a: 1, pts: 3, e: 'She says she will take a train (기차를 탈 거예요).' },
+            { s: '남자: 수진 씨, 이번 주말에 뭐 해요?\n여자: 저는 부산에 가요. 기차를 탈 거예요.\n남자: 부산에서 뭐 할 거예요?\n여자: 바다에서 수영하고, 시장에서 맛있는 음식을 먹을 거예요.\n남자: 좋겠어요. 조심히 다녀오세요.', q: '수진 씨는 부산에서 무엇을 할 겁니까?', c: ['일합니다.', '친구를 만납니다.', '수영하고 음식을 먹습니다.', '공부를 합니다.'], a: 2, pts: 3, e: 'She plans to swim in the sea and eat delicious food at the market (바다에서 수영하고, 시장에서 맛있는 음식을 먹을 거예요).' },
+            { s: '여자: 저는 요즘 운동을 시작했어요.\n남자: 무슨 운동이에요?\n여자: 요가예요. 매주 화요일하고 목요일에 배워요.\n남자: 어때요?\n여자: 몸이 가벼워졌어요. 그리고 스트레스도 없어졌어요.', q: '여자는 무슨 운동을 합니까?', c: ['수영', '요가', '테니스', '달리기'], a: 1, pts: 3, e: 'She does yoga (요가예요), learning it every Tuesday and Thursday.' },
+            { s: '여자: 저는 요즘 운동을 시작했어요.\n남자: 무슨 운동이에요?\n여자: 요가예요. 매주 화요일하고 목요일에 배워요.\n남자: 어때요?\n여자: 몸이 가벼워졌어요. 그리고 스트레스도 없어졌어요.', q: '여자는 요가를 언제 배웁니까?', c: ['월요일하고 수요일', '화요일하고 목요일', '금요일하고 토요일', '매일'], a: 1, pts: 3, e: 'She learns yoga every Tuesday and Thursday (매주 화요일하고 목요일에 배워요).' },
+            { s: '안내 말씀 드립니다. 오늘 백화점은 오후 아홉 시에 문을 닫습니다. 식품 매장은 지하 1층에 있습니다. 잃어버린 물건은 1층 안내 데스크에서 찾을 수 있습니다.', q: '백화점은 오늘 몇 시에 문을 닫습니까?', c: ['여덟 시', '아홉 시', '열 시', '여섯 시'], a: 1, pts: 4, e: 'The announcement says the department store closes at 9 p.m. today (오후 아홉 시에 문을 닫습니다).' },
+            { s: '안내 말씀 드립니다. 오늘 백화점은 오후 아홉 시에 문을 닫습니다. 식품 매장은 지하 1층에 있습니다. 잃어버린 물건은 1층 안내 데스크에서 찾을 수 있습니다.', q: '식품 매장은 몇 층입니까?', c: ['1층', '2층', '지하 1층', '3층'], a: 2, pts: 4, e: 'The food floor is on basement level 1 (식품 매장은 지하 1층에 있습니다). Lost items are found on the first floor.' },
+            { s: '도서관에서 안내 드립니다. 도서관은 오늘 오후 다섯 시에 닫습니다. 책을 빌린 사람은 다음 주 월요일까지 책을 돌려주세요. 도서관 안에서는 조용히 해 주세요.', q: '책은 언제까지 돌려줘야 합니까?', c: ['오늘', '내일', '다음 주 월요일', '다음 주 금요일'], a: 2, pts: 4, e: 'Borrowed books must be returned by next Monday (다음 주 월요일까지 책을 돌려주세요).' },
+            { s: '안녕하세요. 제 이름은 다니엘입니다. 저는 캐나다에서 왔습니다. 한국에 온 지 6개월 됐습니다. 지금은 서울에서 영어를 가르치고 있습니다. 한국 음식을 아주 좋아합니다. 특히 비빔밥을 좋아합니다.', q: '다니엘 씨는 지금 무슨 일을 합니까?', c: ['요리사입니다.', '영어를 가르칩니다.', '회사에 다닙니다.', '학생입니다.'], a: 1, pts: 4, e: 'He teaches English in Seoul (지금은 서울에서 영어를 가르치고 있습니다).' },
+            { s: '안녕하세요. 제 이름은 다니엘입니다. 저는 캐나다에서 왔습니다. 한국에 온 지 6개월 됐습니다. 지금은 서울에서 영어를 가르치고 있습니다. 한국 음식을 아주 좋아합니다. 특히 비빔밥을 좋아합니다.', q: '다니엘 씨가 제일 좋아하는 한국 음식은 무엇입니까?', c: ['김치찌개', '불고기', '비빔밥', '냉면'], a: 2, pts: 4, e: 'He especially likes bibimbap (특히 비빔밥을 좋아합니다).' },
+            { s: '여자: 여보세요, 병원이죠? 예약을 하고 싶어요.\n남자: 네, 언제 오실 거예요?\n여자: 내일 오전 열 시에 갈 수 있어요?\n남자: 네, 가능합니다. 성함을 말씀해 주세요.\n여자: 김미영이에요.', q: '여자는 내일 몇 시에 병원에 갑니까?', c: ['아홉 시', '열 시', '열한 시', '두 시'], a: 1, pts: 4, e: 'She asks whether she can come at 10 a.m. tomorrow, and the man confirms it is possible (네, 가능합니다).' },
+            { s: '남자: 내일 등산 갈까요?\n여자: 내일 비가 온대요. 등산은 다음 주로 미룰까요?\n남자: 그럼 내일은 집에서 영화를 봅시다.', q: '두 사람은 내일 무엇을 할 겁니까?', c: ['등산을 갑니다.', '집에서 영화를 봅니다.', '바다에 갑니다.', '쇼핑을 합니다.'], a: 1, pts: 4, e: 'Because rain is forecast, they postpone hiking and decide to watch a movie at home tomorrow (집에서 영화를 봅시다).' },
+            { s: '오늘은 정말 바쁜 하루였습니다. 아침에는 회사에서 회의가 있었고, 오후에는 병원에 다녀왔습니다. 저녁에는 오랜만에 친구를 만나서 커피를 마셨습니다. 피곤했지만 즐거운 하루였습니다.', q: '이 사람은 오후에 어디에 갔습니까?', c: ['회사', '병원', '카페', '학교'], a: 1, pts: 4, e: 'In the afternoon the writer went to the hospital (오후에는 병원에 다녀왔습니다). The meeting was in the morning.' },
+            { s: '여자: 실례합니다. 우체국이 어디예요?\n남자: 이 길로 쭉 가세요. 사거리에서 오른쪽으로 가면 우체국이 왼쪽에 있어요.\n여자: 여기서 멀어요?\n남자: 아니요, 걸어서 오 분이에요.', q: '우체국은 어디에 있습니까?', c: ['사거리에서 왼쪽에 있습니다.', '사거리에서 오른쪽으로 가면 왼쪽에 있습니다.', '지하철역 안에 있습니다.', '은행 뒤에 있습니다.'], a: 1, pts: 4, e: 'Go straight along this road, turn right at the intersection, and the post office is on the left (사거리에서 오른쪽으로 가면 우체국이 왼쪽에 있어요).' },
+            { s: '승객 여러분께 안내 말씀 드립니다. 부산행 기차는 잠시 후 세 시에 출발합니다. 표를 확인하시고, 2번 승강장에서 타시기 바랍니다.', q: '부산행 기차는 몇 시에 출발합니까?', c: ['두 시', '세 시', '네 시', '다섯 시'], a: 1, pts: 4, e: 'The Busan train departs at three o’clock (세 시에 출발합니다). 2번 is the platform number, not the time.' }
+          ]
+        },
+        {
+          id: 'jlpt-listen',
+          exam: 'JLPT N5',
+          title: 'JLPT N5 청해',
+          desc: '약 24문항 · 30분 · 기기 음성합성으로 대본 재생 · 공식 시험은 회차별 문항 수가 변동될 수 있습니다',
+          minutes: 30,
+          weighted: false,
+          listening: true,
+          lang: 'ja-JP',
+          questions: [
+            { s: '男の人： 明日は 九時に 駅前に 集まって ください。\n女の人： 分かりました。', q: 'みんなは 明日 何時に 集まりますか。', c: ['八時', '九時', '十時', '十一時'], a: 1, e: '남자가 “九時に駅前に集まってください”라고 말했습니다.' },
+            { s: '女の人： この 本は いくらですか。\n男の人： 五百円です。', q: '本は いくらですか。', c: ['三百円', '四百円', '五百円', '六百円'], a: 2, e: '남자가 “五百円です”라고 답했습니다.' },
+            { s: '男の人： 今日は 暑いですね。\n女の人： ええ、窓を 開けましょう。', q: '女の人は 何を しますか。', c: ['窓を 開けます', '窓を 閉めます', 'エアコンを 消します', '水を 飲みます'], a: 0, e: '여자가 “窓を開けましょう”라고 제안했습니다.' },
+            { s: '女の人： 田中さんは どこに いますか。\n男の人： 会議室に います。', q: '田中さんは どこに いますか。', c: ['教室', '会議室', '食堂', '図書館'], a: 1, e: '남자가 “会議室にいます”라고 답했습니다.' },
+            { s: '男の人： 明日は 雨が 降るでしょう。\n女の人： じゃあ、傘を 持って 行きます。', q: '女の人は 何を 持って 行きますか。', c: ['傘', '帽子', '鞄', '本'], a: 0, e: '비 예보를 듣고 여자가 우산을 가져가겠다고 했습니다.' },
+            { s: '女の人： すみません、郵便局は どこですか。\n男の人： あの 銀行の 隣です。', q: '郵便局は どこですか。', c: ['銀行の 前', '銀行の 隣', '銀行の 中', '銀行の 後ろ'], a: 1, e: '남자가 “銀行の隣です”라고 알려 줬습니다.' },
+            { s: '男の人： コーヒーと 紅茶、どちらが いいですか。\n女の人： コーヒーを お願いします。', q: '女の人は 何を 飲みますか。', c: ['紅茶', 'コーヒー', '水', 'ジュース'], a: 1, e: '여자가 커피를 부탁했습니다 (コーヒーをお願いします).' },
+            { s: '女の人： 電車は もう 来ましたか。\n男の人： いいえ、五分 遅れて います。', q: '電車は どうですか。', c: ['もう 来ました', '五分 遅れて います', '今日は 来ません', '十分 早いです'], a: 1, e: '남자가 전철이 5분 늦고 있다고 답했습니다.' },
+            { s: '女の人： （友達に） 明日 一緒に 映画を 見ませんか。\n男の人： ＿＿＿', q: '男の人は 何と 言いますか。', c: ['いいですね。行きましょう。', 'すみません、名前を 教えて ください。', 'いらっしゃいませ。', 'ごちそうさまでした。'], a: 0, e: '초대에 대한 긍정적인 응답은 “いいですね。行きましょう”입니다.' },
+            { s: '男の人： （店で） この シャツを 見せて ください。\n女の人： ＿＿＿', q: '店の 人は 何と 言いますか。', c: ['はい、どうぞ。', 'ありがとう ございました。', 'もう一度 言って ください。', 'お大事に。'], a: 0, e: '물건을 보여 달라는 요청에는 “はい、どうぞ”로 응하는 것이 자연스럽습니다.' },
+            { s: '女の人： お名前は 何ですか。\n男の人： ＿＿＿', q: '男の人は 何と 言いますか。', c: ['キムです。', '学生です。', '韓国から 来ました。', '二十歳です。'], a: 0, e: '이름을 묻는 질문에는 이름으로 답합니다. 나머지는 직업·출신·나이의 답입니다.' },
+            { s: '男の人： いらっしゃいませ。何名様ですか。\n女の人： ＿＿＿', q: '女の人は 何と 言いますか。', c: ['二人です。', '二時です。', '二百円です。', '二階です。'], a: 0, e: '인원수(何名様)를 묻는 질문에는 “二人です”로 답합니다.' },
+            { s: '女の人： 昨日は どうして 休みましたか。\n男の人： 熱が ありました。', q: '男の人は どうして 休みましたか。', c: ['熱が あったから', '旅行に 行ったから', '寝坊したから', '忙しかったから'], a: 0, e: '남자가 “熱がありました”라고 쉰 이유를 말했습니다.' },
+            { s: '男の人： 週末は 何を しましたか。\n女の人： 友達と テニスを しました。', q: '女の人は 週末 何を しましたか。', c: ['一人で 勉強しました', '友達と テニスを しました', '家族と 旅行しました', '家で 寝ました'], a: 1, e: '여자가 친구와 테니스를 했다고 답했습니다.' },
+            { s: '女の人： この ケーキ、どうですか。\n男の人： とても おいしいです。', q: 'ケーキは どうですか。', c: ['少し 辛いです', 'あまり おいしくないです', 'とても おいしいです', '高すぎます'], a: 2, e: '남자가 “とてもおいしいです”라고 평가했습니다.' },
+            { s: '男の人： 明日の 会議は 何時からですか。\n女の人： 午後 二時からです。', q: '会議は 何時からですか。', c: ['午前 二時', '午後 二時', '午後 三時', '午前 十時'], a: 1, e: '여자가 “午後二時からです”라고 답했습니다.' },
+            { s: '女の人： 駅まで 歩いて どのくらい かかりますか。\n男の人： 十五分ぐらいです。', q: '駅まで 歩いて どのくらい かかりますか。', c: ['五分ぐらい', '十分ぐらい', '十五分ぐらい', '三十分ぐらい'], a: 2, e: '남자가 “十五分ぐらいです”라고 답했습니다.' },
+            { s: '男の人： この 傘は あなたのですか。\n女の人： いいえ、私のは 青い 傘です。', q: '女の人の 傘は 何色ですか。', c: ['赤い', '青い', '黒い', '白い'], a: 1, e: '여자가 자기 우산은 파란색(青い傘)이라고 말했습니다.' },
+            { s: '女の人： 明日は 早いですから、今晩は 早く 寝ます。\n男の人： そうですね。おやすみなさい。', q: '女の人は 今晩 どうしますか。', c: ['遅くまで 勉強します', '友達に 会います', '映画を 見ます', '早く 寝ます'], a: 3, e: '여자가 내일이 이르므로 오늘 밤은 일찍 자겠다고 말했습니다.' },
+            { s: '男の人： この 部屋は 静かですね。\n女の人： ええ、でも 少し 寒いです。', q: '部屋は どうですか。', c: ['うるさくて 暑いです', '広くて 明るいです', '静かで 少し 寒いです', '狭くて 暗いです'], a: 2, e: '방은 조용하지만 조금 춥다고 했습니다 (静かですね / 少し寒いです).' },
+            { s: '女の人： すみません、この 電車は 新宿へ 行きますか。\n男の人： いいえ、行きません。次の 電車に 乗って ください。', q: '女の人は どうしますか。', c: ['この 電車に 乗ります', '次の 電車に 乗ります', 'バスに 乗ります', '歩いて 行きます'], a: 1, e: '남자가 이 전철은 신주쿠에 가지 않으니 다음 전철을 타라고 안내했습니다.' },
+            { s: '男の人： 来週の 月曜日は 休みですよ。\n女の人： じゃあ、月曜日は 海へ 行きましょう。', q: '二人は 月曜日 何を しますか。', c: ['会社へ 行きます', '家で 寝ます', '買い物に 行きます', '海へ 行きます'], a: 3, e: '휴일인 월요일에 바다에 가기로 했습니다 (海へ行きましょう).' },
+            { s: '女の人： この スーパーは 何時に 閉まりますか。\n男の人： 夜 十時に 閉まります。', q: 'スーパーは 何時に 閉まりますか。', c: ['夜 八時', '夜 九時', '夜 十時', '夜 十一時'], a: 2, e: '남자가 “夜十時に閉まります”라고 답했습니다.' },
+            { s: '男の人： 山田さんは 何の 仕事を して いますか。\n女の人： 病院で 看護師を して います。', q: '山田さんは どこで 働いて いますか。', c: ['学校', '病院', '銀行', '会社'], a: 1, e: '야마다 씨는 병원에서 간호사로 일하고 있습니다 (病院で看護師をしています).' }
+          ]
         }
       ];
 
@@ -3235,6 +3767,11 @@
         };
       }
 
+      // 듣기 재생 한도 (순수 함수): 실전 모드(full)는 문항당 1회, 연습·오답복습은 무제한
+      function pmPlayLimit(mode) {
+        return mode === 'full' ? 1 : Infinity;
+      }
+
       // 오답 추출 (순수 함수): 틀렸거나 답하지 않은 문항의 인덱스 배열
       function passmockWrongIndices(questions, answers) {
         const out = [];
@@ -3257,6 +3794,32 @@
           clearInterval(pmTimerId);
           pmTimerId = null;
         }
+      }
+
+      // 듣기 음성합성: 기기 내장 speechSynthesis로 대본을 재생한다 (음성 파일 없음)
+      function pmStopSpeech() {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+
+      function pmPlayScript() {
+        if (!pmSession) return;
+        const item = pmSession.questions[pmSession.cur];
+        if (!item || !item.s) return;
+        if (!('speechSynthesis' in window)) { showToast('이 기기에서는 음성합성을 사용할 수 없습니다.'); return; }
+        const limit = pmPlayLimit(pmSession.mode);
+        const used = (pmSession.plays && pmSession.plays[pmSession.cur]) || 0;
+        if (used >= limit) { showToast('실전 모드에서는 문항당 1회만 재생할 수 있습니다.'); return; }
+        pmSession.plays[pmSession.cur] = used + 1;
+        const set = pmSetById(pmSession.setId);
+        const utter = new SpeechSynthesisUtterance(String(item.s).replace(/\n/g, ' '));
+        utter.lang = (set && set.lang) || 'ko-KR';
+        const voices = window.speechSynthesis.getVoices();
+        const langHead = utter.lang.slice(0, 2).toLowerCase();
+        const voice = voices.find(v => v.lang && v.lang.toLowerCase().indexOf(langHead) === 0);
+        if (voice) utter.voice = voice;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utter);
+        pmRenderQuestion();
       }
 
       function pmShowScreen(name) {
@@ -3295,11 +3858,15 @@
               '<p class="text-xs text-slate-500 leading-relaxed">' + escapeHtml(s.desc) + '</p>' +
               '<div class="flex flex-wrap gap-2 mt-auto pt-1">' +
               '<button type="button" data-pm-start="' + s.id + '" class="px-3 py-2 rounded-xl bg-sky-600 text-white text-xs font-semibold hover:bg-sky-700 transition">실전 모드로 풀기</button>' +
+              (s.listening ? '<button type="button" data-pm-practice="' + s.id + '" class="px-3 py-2 rounded-xl bg-white border border-sky-200 text-sky-700 text-xs font-semibold hover:bg-sky-50 transition">연습 모드로 풀기</button>' : '') +
               (wc > 0 ? '<button type="button" data-pm-wrong="' + s.id + '" class="px-3 py-2 rounded-xl bg-white border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50 transition">오답만 다시 풀기 (' + wc + '문항)</button>' : '') +
               '</div></div>';
           }).join('');
           list.querySelectorAll('[data-pm-start]').forEach(btn => {
             btn.addEventListener('click', () => pmStart(btn.dataset.pmStart, 'full'));
+          });
+          list.querySelectorAll('[data-pm-practice]').forEach(btn => {
+            btn.addEventListener('click', () => pmStart(btn.dataset.pmPractice, 'practice'));
           });
           list.querySelectorAll('[data-pm-wrong]').forEach(btn => {
             btn.addEventListener('click', () => pmStart(btn.dataset.pmWrong, 'wrong'));
@@ -3316,7 +3883,7 @@
               const w = (r.weightedScore !== null && r.weightedScore !== undefined)
                 ? ' · 연습 환산 점수 (참고치) ' + r.weightedScore + '점' : '';
               return '<div class="flex flex-wrap items-center justify-between gap-2 py-2 border-b border-slate-100 last:border-0">' +
-                '<span class="text-xs text-slate-600">' + escapeHtml(r.date || '') + ' · ' + escapeHtml(set ? set.title : r.set) + (r.mode === 'wrong' ? ' (오답 복습)' : '') + '</span>' +
+                '<span class="text-xs text-slate-600">' + escapeHtml(r.date || '') + ' · ' + escapeHtml(set ? set.title : r.set) + (r.mode === 'wrong' ? ' (오답 복습)' : (r.mode === 'practice' ? ' (연습 모드)' : '')) + '</span>' +
                 '<span class="text-xs font-semibold text-slate-800">정답 ' + r.correct + '/' + r.total + ' · 연습 지표 ' + r.practiceIndex + '점' + w + '</span></div>';
             }).join('');
           }
@@ -3344,6 +3911,7 @@
           questions: indices.map(i => Object.assign({ origIdx: i }, set.questions[i])),
           answers: indices.map(() => -1),
           marked: indices.map(() => false),
+          plays: indices.map(() => 0),
           cur: 0,
           endAt: Date.now() + set.minutes * 60 * 1000
         };
@@ -3379,7 +3947,7 @@
         const item = pmSession.questions[i];
         const total = pmSession.questions.length;
         const titleEl = document.getElementById('pmExamTitle');
-        if (titleEl) titleEl.textContent = (set ? set.title : '') + (pmSession.mode === 'wrong' ? ' — 오답 복습' : '');
+        if (titleEl) titleEl.textContent = (set ? set.title : '') + (pmSession.mode === 'wrong' ? ' — 오답 복습' : (pmSession.mode === 'practice' ? ' — 연습 모드' : ''));
         const prog = document.getElementById('pmProgress');
         if (prog) prog.textContent = (i + 1) + ' / ' + total + ' 문항';
         const passageEl = document.getElementById('pmPassage');
@@ -3392,8 +3960,24 @@
             passageEl.classList.add('hidden');
           }
         }
+        const listenBox = document.getElementById('pmListenBox');
+        if (listenBox) {
+          if (item.s) {
+            listenBox.classList.remove('hidden');
+            const limit = pmPlayLimit(pmSession.mode);
+            const used = (pmSession.plays && pmSession.plays[i]) || 0;
+            const playBtn = document.getElementById('pmPlayBtn');
+            if (playBtn) playBtn.disabled = used >= limit;
+            const info = document.getElementById('pmPlayInfo');
+            if (info) info.textContent = limit === Infinity
+              ? '연습 모드: 재생 횟수에 제한이 없습니다.'
+              : '실전 모드: 이 문항의 대본은 1회만 재생할 수 있습니다. (재생 ' + used + ' / ' + limit + '회)';
+          } else {
+            listenBox.classList.add('hidden');
+          }
+        }
         const qEl = document.getElementById('pmQuestion');
-        if (qEl) qEl.textContent = (pmSession.mode === 'full' ? (item.origIdx + 1) + '. ' : '') + item.q;
+        if (qEl) qEl.textContent = (pmSession.mode !== 'wrong' ? (item.origIdx + 1) + '. ' : '') + item.q;
         const box = document.getElementById('pmChoices');
         if (box) {
           box.innerHTML = item.c.map((choice, ci) => {
@@ -3426,6 +4010,7 @@
           }).join('');
           nav.querySelectorAll('[data-pm-jump]').forEach(btn => {
             btn.addEventListener('click', () => {
+              pmStopSpeech();
               pmSession.cur = Number(btn.dataset.pmJump);
               pmRenderQuestion();
             });
@@ -3442,6 +4027,7 @@
         const set = pmSetById(pmSession.setId);
         const session = pmSession;
         pmStopTimer();
+        pmStopSpeech();
         const score = passmockScore(session.questions, session.answers);
         const wrongIdx = passmockWrongIndices(session.questions, session.answers);
         // 오답노트 갱신: 이번에 틀린 문항은 추가, 맞힌 문항은 제거
@@ -3484,6 +4070,7 @@
             return '<div class="rounded-xl border ' + (ok ? 'border-emerald-200 bg-emerald-50/50' : 'border-rose-200 bg-rose-50/50') + ' p-3.5">' +
               '<p class="text-xs font-bold ' + (ok ? 'text-emerald-700' : 'text-rose-700') + ' mb-1">' + (ok ? '정답' : '오답') + ' · ' + (i + 1) + '번 문항 (내 답: ' + your + ' / 정답: ' + (item.a + 1) + '번)</p>' +
               (item.p ? '<p class="text-xs text-slate-600 whitespace-pre-line mb-1.5">' + escapeHtml(item.p) + '</p>' : '') +
+              (item.s ? '<p class="text-xs text-slate-600 whitespace-pre-line mb-1.5"><span class="font-semibold text-slate-700">[대본] </span>' + escapeHtml(item.s) + '</p>' : '') +
               '<p class="text-sm text-slate-800 whitespace-pre-line mb-1.5">' + escapeHtml(item.q) + '</p>' +
               '<p class="text-xs text-slate-600 leading-relaxed">' + escapeHtml(item.e) + '</p></div>';
           }).join('');
@@ -3497,11 +4084,12 @@
       }
 
       document.getElementById('pmPrevBtn').addEventListener('click', () => {
-        if (pmSession && pmSession.cur > 0) { pmSession.cur -= 1; pmRenderQuestion(); }
+        if (pmSession && pmSession.cur > 0) { pmStopSpeech(); pmSession.cur -= 1; pmRenderQuestion(); }
       });
       document.getElementById('pmNextBtn').addEventListener('click', () => {
-        if (pmSession && pmSession.cur < pmSession.questions.length - 1) { pmSession.cur += 1; pmRenderQuestion(); }
+        if (pmSession && pmSession.cur < pmSession.questions.length - 1) { pmStopSpeech(); pmSession.cur += 1; pmRenderQuestion(); }
       });
+      document.getElementById('pmPlayBtn').addEventListener('click', pmPlayScript);
       document.getElementById('pmMarkBtn').addEventListener('click', () => {
         if (!pmSession) return;
         pmSession.marked[pmSession.cur] = !pmSession.marked[pmSession.cur];
@@ -3517,6 +4105,7 @@
         if (!pmSession) return;
         if (!confirm('응시를 중단할까요? 지금까지의 답은 저장되지 않습니다.')) return;
         pmStopTimer();
+        pmStopSpeech();
         pmSession = null;
         renderPassMock();
       });
@@ -3528,6 +4117,45 @@
       });
 
       // JSON Backup & Restore
+      // 즐겨찾기 토글 (순수 함수 — F2): 있으면 제거, 없으면 추가한 새 배열을 반환
+      function toggleFavApp(favs, appId) {
+        const list = Array.isArray(favs) ? [...favs] : [];
+        const i = list.indexOf(appId);
+        if (i >= 0) list.splice(i, 1);
+        else list.push(appId);
+        return list;
+      }
+
+      // 사이드바 즐겨찾기 영역 렌더링 (F2)
+      const FAV_APP_IDS = ['hamucare', 'margin', 'allergen', 'taxsnap', 'passloop', 'sell', 'passmock'];
+      function renderFavNav() {
+        const box = document.getElementById('favNavBox');
+        const list = document.getElementById('favNavList');
+        if (!box || !list) return;
+        const favs = (state.favApps || []).filter(id => FAV_APP_IDS.includes(id));
+        box.classList.toggle('hidden', favs.length === 0);
+        list.innerHTML = favs.map(id => {
+          const navBtn = document.querySelector('.nav-btn[data-app="' + id + '"]');
+          const titleEl = navBtn ? navBtn.querySelector('.font-semibold') : null;
+          const label = titleEl ? titleEl.textContent : id;
+          return '<button type="button" data-fav-go="' + id + '" class="flex items-center gap-2 px-3 py-2 rounded-xl text-left text-sm font-medium bg-amber-50 hover:bg-amber-100 text-amber-900 transition"><span class="text-amber-500">★</span><span class="truncate">' + escapeHtml(label) + '</span></button>';
+        }).join('');
+        list.querySelectorAll('[data-fav-go]').forEach(b => b.addEventListener('click', () => switchApp(b.dataset.favGo)));
+        document.querySelectorAll('[data-fav-toggle]').forEach(star => {
+          const on = favs.includes(star.dataset.favToggle);
+          star.textContent = on ? '★' : '☆';
+          star.classList.toggle('text-amber-500', on);
+          star.classList.toggle('text-slate-300', !on);
+        });
+      }
+
+      // 백업 파일 검증 (순수 함수 — F1): 객체이며 BOMU state의 알려진 키를 하나라도 포함해야 한다
+      function validateBackupData(parsed) {
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return false;
+        const knownKeys = ['hamuLogs', 'marginSkus', 'passCards', 'passReviewLog', 'sellItems', 'taxRecords', 'selectedAllergens', 'activeApp', 'favApps'];
+        return knownKeys.some(k => Object.prototype.hasOwnProperty.call(parsed, k));
+      }
+
       document.getElementById('btnBackupJson').addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -3548,13 +4176,24 @@
         reader.onload = ev => {
           try {
             const parsed = JSON.parse(ev.target.result);
+            if (!validateBackupData(parsed)) {
+              showToast('BOMU 백업 파일 형식이 아닙니다. 복원을 중단했습니다.');
+              return;
+            }
+            if (!confirm('백업 파일로 복원하면 현재 기기의 모든 데이터가 백업 내용으로 교체됩니다. 계속할까요?')) {
+              showToast('복원을 취소했습니다.');
+              return;
+            }
             state = Object.assign(getDefaultState(), parsed);
             if (!('seeded' in parsed)) state.seeded = false;
             saveState();
             switchApp(state.activeApp || 'hamucare');
+            renderFavNav();
             showToast('백업 데이터를 복원했습니다.');
           } catch (err) {
             showToast('유효한 JSON 백업 파일이 아닙니다.');
+          } finally {
+            e.target.value = '';
           }
         };
         reader.readAsText(file);
