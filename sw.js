@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bomu-mvp-suite-v3.16';
+const CACHE_NAME = 'bomu-mvp-suite-v3.17';
 const ASSETS = ['./', './index.html', './manifest.json', './privacy.html', './icon-192.png', './icon-512.png', './vendor/tailwind.js', './vendor/chart.umd.min.js', './vendor/lucide.min.js'];
 
 self.addEventListener('install', (event) => {
