@@ -111,7 +111,7 @@
         <div id="favNavList" class="flex flex-col gap-1.5"></div>
         <div class="border-b border-slate-100 my-2"></div>
       </div>
-      <p class="px-3 py-1.5 text-xs font-semibold text-slate-400 uppercase tracking-wider">7개 수익형 MVP</p>
+      <p class="px-3 py-1.5 text-xs font-semibold text-slate-400 uppercase tracking-wider">8개 수익형 MVP</p>
       <button data-app="hamucare" type="button" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition">
         <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0"><i data-lucide="heart-pulse" class="w-4 h-4"></i></span>
         <span class="min-w-0">
@@ -160,6 +160,13 @@
         <span class="min-w-0">
           <span class="block font-semibold text-slate-900 truncate">7. PassMock</span>
           <span class="block text-xs text-slate-500 truncate">TOPIK·JLPT 실전 모의 연습</span>
+        </span>
+      </button>
+      <button data-app="sidebiz" type="button" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition">
+        <span class="w-8 h-8 rounded-lg bg-cyan-100 text-cyan-700 flex items-center justify-center shrink-0"><i data-lucide="book-open" class="w-4 h-4"></i></span>
+        <span class="min-w-0">
+          <span class="block font-semibold text-slate-900 truncate">8. SideBiz JP</span>
+          <span class="block text-xs text-slate-500 truncate">부업 장부·확정신고 준비</span>
         </span>
       </button>
 
@@ -1168,6 +1175,227 @@
         </div>
       </section>
 
+      <!-- ========================================================= -->
+      <!-- APP 8: SIDEBIZ JP (부업·프리랜서 장부 · 확정신고 준비)      -->
+      <!-- ========================================================= -->
+      <section id="view-sidebiz" class="app-view hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-700 bg-cyan-50 px-2.5 py-1 rounded-full">MVP 8 · 부업·프리랜서 장부</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">SideBiz JP — 부업 장부 · 확정신고 준비</h2>
+          </div>
+          <button id="btnExportSideBiz" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> 연도별 CSV 내보내기
+          </button>
+        </div>
+
+        <!-- 첫 진입 안내 + 면책 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-2">이용 안내</h3>
+          <ul class="space-y-1.5 text-xs text-slate-600 leading-relaxed list-disc pl-4">
+            <li>수입·지출을 확정신고 서식의 경비 과목으로 기록하고, 월별·연도별로 집계합니다. 매출에서 빠지는 수수료·원천징수는 따로 입력하면 수수료는 支払手数料 경비로 분리 집계됩니다.</li>
+            <li>기록마다 사업용·개인용·미분류를 직접 구분해 주세요. 개인 지출이나 개인 물품 판매가 사업 매출로 자동 편입되지는 않습니다.</li>
+            <li>소득 구분 (사업소득·잡소득 등)은 이 앱이 판정하지 않습니다. 확정신고 준비 화면에서 본인이 선택한 구분만 표시됩니다.</li>
+            <li>기록은 자동 삭제되지 않습니다. 장부·증빙은 7년 이상 보존을 권장합니다 (법정 보존 기간은 신고 유형에 따라 다릅니다).</li>
+          </ul>
+          <p class="sbDisclaimerText mt-3 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-[11px] text-slate-600 leading-relaxed"></p>
+        </div>
+
+        <!-- Pro Pre-registration -->
+        <div id="sbProBanner" class="rounded-2xl border border-cyan-200 bg-gradient-to-r from-cyan-50 to-white p-5">
+          <h3 class="text-sm font-bold text-slate-900">SideBiz JP Pro — 출시 예정</h3>
+          <p class="text-xs text-slate-600 mt-1 leading-relaxed">확정신고 준비 패키지 (연도별 집계표·청색공제 시뮬레이션·고급 CSV 출력)는 Pro 기능으로 준비 중입니다. 지금 공개 중인 장부 기록·집계·CSV 기능은 전부 무료로 계속 이용할 수 있습니다. Pro 사전 신청 접수는 준비 중이며, 접수 방법이 정해지면 이 화면에서 안내합니다.</p>
+        </div>
+
+        <!-- 연도 선택 + KPI -->
+        <div class="flex flex-wrap items-end gap-3">
+          <div class="min-w-0">
+            <label class="block text-xs font-medium text-slate-600 mb-1" for="sbYear">집계 연도</label>
+            <select id="sbYear" class="rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500"></select>
+          </div>
+          <p class="text-[11px] text-slate-500 pb-1">발생일 기준 연도 집계입니다. 사업용으로 구분한 기록만 합계에 들어갑니다.</p>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <p class="text-xs text-slate-500">연간 수입 (매출 등)</p>
+            <p id="sbKpiIncome" class="text-2xl font-bold text-slate-900 mt-1">¥0</p>
+            <p id="sbKpiFee" class="text-xs text-slate-500 mt-0.5">수수료 분리 ¥0</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <p class="text-xs text-slate-500">연간 경비</p>
+            <p id="sbKpiExpense" class="text-2xl font-bold text-slate-900 mt-1">¥0</p>
+            <p class="text-xs text-slate-500 mt-0.5">仕入·固定資産은 별도 표시</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <p class="text-xs text-slate-500">소득 참고치 (수입 − 경비)</p>
+            <p id="sbKpiProfit" class="text-2xl font-bold text-slate-900 mt-1">¥0</p>
+            <p class="text-xs text-slate-500 mt-0.5">입력 내용에 기초한 집계값</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <p class="text-xs text-slate-500">미분류 기록</p>
+            <p id="sbKpiUnclassified" class="text-2xl font-bold text-slate-900 mt-1">0건</p>
+            <p class="text-xs text-slate-500 mt-0.5">사업/개인 구분이 필요합니다</p>
+          </div>
+        </div>
+
+        <!-- 입력 폼 + 카테고리 차트 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <form id="sbForm" class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-3.5">
+            <h3 id="sbFormTitle" class="text-sm font-bold text-slate-900">기록 추가</h3>
+            <input id="sbEditId" type="hidden" value="" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="min-w-0">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="sbDate">발생일 (매출·경비 발생일)</label>
+                <input id="sbDate" type="date" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+              </div>
+              <div class="min-w-0">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="sbPayDate">결제일 (입금·지불일, 선택)</label>
+                <input id="sbPayDate" type="date" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="min-w-0">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="sbType">구분</label>
+                <select id="sbType" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                  <option value="income">수입</option>
+                  <option value="expense">지출 (경비)</option>
+                </select>
+              </div>
+              <div class="min-w-0">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="sbAmount">금액 (JPY)</label>
+                <input id="sbAmount" type="number" min="1" step="1" required placeholder="10000" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+              </div>
+              <div class="min-w-0">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="sbCategory">카테고리 (확정신고 과목)</label>
+                <select id="sbCategory" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500"></select>
+              </div>
+            </div>
+            <div id="sbFeeRow" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="min-w-0">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="sbFee">플랫폼 수수료 (JPY · 선택)</label>
+                <input id="sbFee" type="number" min="0" step="1" placeholder="0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                <p class="text-[11px] text-slate-400 mt-1">매출에서 공제되는 수수료는 支払手数料 경비로 분리 집계됩니다.</p>
+              </div>
+              <div class="min-w-0">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="sbWithholding">원천징수액 (JPY · 선택)</label>
+                <input id="sbWithholding" type="number" min="0" step="1" placeholder="0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                <p class="text-[11px] text-slate-400 mt-1">실입금 = 매출 − 수수료 − 원천징수. 원천징수는 경비가 아니라 세금 선납으로 별도 표시됩니다.</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="min-w-0">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="sbScope">사업/개인 구분</label>
+                <select id="sbScope" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                  <option value="unclassified">미분류</option>
+                  <option value="business">사업용</option>
+                  <option value="personal">개인용</option>
+                </select>
+              </div>
+              <div class="min-w-0">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="sbAllocRate">가사안분 비율 % (경비만 · 선택)</label>
+                <input id="sbAllocRate" type="number" min="0" max="100" step="1" placeholder="예: 20" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                <p class="text-[11px] text-slate-400 mt-1">업무 사용 비율을 본인이 정해 입력합니다 (0~100). 자동 추천은 하지 않습니다.</p>
+              </div>
+              <div class="min-w-0">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="sbAllocBasis">안분 방법·근거 (선택)</label>
+                <input id="sbAllocBasis" type="text" placeholder="예: 사용 시간 기준 (주 10/50시간)" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+              </div>
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="sbMemo">메모 (거래처·내용)</label>
+              <input id="sbMemo" type="text" placeholder="예: ○○상점 플랫폼 판매" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="sbSubmitBtn" type="submit" class="px-4 py-2 rounded-xl bg-cyan-600 text-white text-xs font-semibold hover:bg-cyan-700">기록 저장</button>
+              <button id="sbCancelEdit" type="button" class="hidden px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">수정 취소</button>
+            </div>
+          </form>
+
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5">
+            <h3 class="text-sm font-bold text-slate-900 mb-1">경비 카테고리별 합계 (사업용)</h3>
+            <p class="text-[11px] text-slate-400 mb-3">가사안분은 업무분만 반영됩니다. 仕入·固定資産은 경비 합계와 분리해 아래에 표시됩니다.</p>
+            <div class="relative h-52"><canvas id="sbChart"></canvas></div>
+            <div id="sbCatList" class="mt-3 space-y-1 text-xs text-slate-600"></div>
+            <p id="sbAssetInfo" class="mt-2 text-[11px] text-slate-500 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- 월별 집계 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">월별 집계 (사업용 · 발생일 기준)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm min-w-[520px]">
+              <thead>
+                <tr class="text-left text-xs text-slate-500 border-b border-slate-100">
+                  <th class="py-2 pr-3 font-medium">월</th>
+                  <th class="py-2 pr-3 font-medium">수입</th>
+                  <th class="py-2 pr-3 font-medium">경비</th>
+                  <th class="py-2 font-medium">손익</th>
+                </tr>
+              </thead>
+              <tbody id="sbMonthlyBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 확정신고 준비 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 mb-1">확정신고 준비</h3>
+            <p class="text-xs text-slate-500">연간 소득은 입력 내용에 기초한 집계값입니다. 소득 구분은 본인이 선택하며, 이 앱은 구분·공제의 적용 여부를 판정하지 않습니다.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+              <p class="text-[11px] text-slate-500">연간 수입 (사업용)</p>
+              <p id="sbPrepIncome" class="text-lg font-bold text-slate-900 mt-0.5">¥0</p>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+              <p class="text-[11px] text-slate-500">연간 경비 (사업용)</p>
+              <p id="sbPrepExpense" class="text-lg font-bold text-slate-900 mt-0.5">¥0</p>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+              <p class="text-[11px] text-slate-500">연간 소득 참고치</p>
+              <p id="sbPrepProfit" class="text-lg font-bold text-slate-900 mt-0.5">¥0</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="sbIncomeType">소득 구분 (본인 선택 · 자동 판정 없음)</label>
+              <select id="sbIncomeType" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                <option value="">미선택</option>
+                <option value="business">事業所得 (사업소득)</option>
+                <option value="misc">雑所得（業務） (잡소득·업무)</option>
+                <option value="other">대상외</option>
+              </select>
+              <p class="text-[11px] text-slate-400 mt-1">어느 구분에 해당하는지는 수입 규모만으로 정해지지 않습니다. 구분이 불확실하면 세무서·세무사에게 확인해 주세요.</p>
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="sbInvoice">인보이스 (적격청구서) 등록 여부 (본인 입력)</label>
+              <select id="sbInvoice" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                <option value="">미입력</option>
+                <option value="registered">등록함</option>
+                <option value="not">등록하지 않음</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <h4 class="text-xs font-bold text-slate-800 mb-1.5">青色申告 특별공제 — 제도 안내</h4>
+            <div id="sbDeductionBox" class="space-y-1.5 text-xs text-slate-600 leading-relaxed"></div>
+          </div>
+          <div>
+            <h4 class="text-xs font-bold text-slate-800 mb-1.5">소비세 — 참고 안내</h4>
+            <p id="sbConsumptionBox" class="text-xs text-slate-600 leading-relaxed"></p>
+          </div>
+          <p class="sbDisclaimerText rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-[11px] text-slate-600 leading-relaxed"></p>
+        </div>
+
+        <!-- 기록 목록 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">기록 목록 (선택 연도)</h3>
+          <div id="sbList" class="space-y-2"></div>
+        </div>
+      </section>
+
     </main>
 
     <!-- Mobile Bottom Navigation -->
@@ -1192,6 +1420,9 @@
       </button>
       <button data-app="passmock" type="button" class="mob-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500">
         <i data-lucide="file-check-2" class="w-4 h-4"></i><span>모의고사</span>
+      </button>
+      <button data-app="sidebiz" type="button" class="mob-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500">
+        <i data-lucide="book-open" class="w-4 h-4"></i><span>장부</span>
       </button>
     </nav>
   </div>
@@ -1252,7 +1483,9 @@
             { id: 's2', name: '닌텐도 스위치 프로 컨트롤러', brand: 'Nintendo', model: 'HAC-A-FSSKA', condition: '目立った傷や汚れなし', costPrice: null, listPrice: 5500, channel: 'rakuma', shippingFee: 200, shippingBySeller: true, packingFee: 0, status: 'listed', soldPrice: null, soldDate: '', actualPayout: null, memo: '', createdAt: '2026-12-05' }
           ],
           passmockResults: [],
-          passmockWrong: []
+          passmockWrong: [],
+          sidebizEntries: [],
+          sidebizSettings: { incomeType: '', invoiceRegistered: '' }
         };
       }
 
@@ -1355,6 +1588,7 @@
         if (appId === 'passloop') renderPassLoop();
         if (appId === 'sell') renderSell();
         if (appId === 'passmock') renderPassMock();
+        if (appId === 'sidebiz') renderSideBiz();
         if (appId !== 'passmock') { pmStopTimer(); pmStopSpeech(); }
       }
 
@@ -1398,7 +1632,7 @@
         saveState();
         currentCardIdx = 0;
         switchApp(state.activeApp);
-        showToast('7개 앱 샘플 데이터를 초기 상태로 복원했습니다.');
+        showToast('8개 앱 샘플 데이터를 초기 상태로 복원했습니다.');
       });
 
       document.getElementById('btnClearSeed').addEventListener('click', () => {
@@ -1410,6 +1644,7 @@
         state.sellItems = [];
         state.passmockResults = [];
         state.passmockWrong = [];
+        state.sidebizEntries = [];
         state.selectedAllergens = [];
         state.allergenText = '';
         state.passReviewedToday = 0;
@@ -4127,7 +4362,7 @@
       }
 
       // 사이드바 즐겨찾기 영역 렌더링 (F2)
-      const FAV_APP_IDS = ['hamucare', 'margin', 'allergen', 'taxsnap', 'passloop', 'sell', 'passmock'];
+      const FAV_APP_IDS = ['hamucare', 'margin', 'allergen', 'taxsnap', 'passloop', 'sell', 'passmock', 'sidebiz'];
       function renderFavNav() {
         const box = document.getElementById('favNavBox');
         const list = document.getElementById('favNavList');
@@ -4149,10 +4384,390 @@
         });
       }
 
+
+      // =========================================================
+      // APP 8: SIDEBIZ JP (부업 장부 — 확정 설계 v2)
+      // 규칙: 소득 구분 자동 판정 금지 (사용자 수동 선택), 청색공제는 제도 안내만,
+      // 소비세는 매출 표시 + 기준기간 안내만, 가사안분 비율 자동 추천 없음.
+      // =========================================================
+      const SIDEBIZ_INCOME_CATS = ['売上', '雑収入'];
+      const SIDEBIZ_EXPENSE_CATS_STD = ['租税公課', '荷造運賃', '水道光熱費', '旅費交通費', '通信費', '広告宣伝費', '接待交際費', '損害保険料', '修繕費', '消耗品費', '減価償却費', '福利厚生費', '給料賃金', '外注工賃', '利子割引料', '地代家賃', '貸倒金', '雑費'];
+      const SIDEBIZ_EXPENSE_CATS_EXTRA = ['支払手数料', '税理士等の報酬', '新聞図書費', '研修費', '諸会費'];
+      const SIDEBIZ_ASSET_CATS = ['仕入', '固定資産'];
+      const SIDEBIZ_EXPENSE_CATS = SIDEBIZ_EXPENSE_CATS_STD.concat(SIDEBIZ_EXPENSE_CATS_EXTRA, SIDEBIZ_ASSET_CATS);
+      const SIDEBIZ_DISCLAIMER = '本アプリは記録・集計の補助ツールです。税務代理・税務相談を行うものではありません。本アプリでは所得区分の確定判定は行いません。表示される金額は入力内容に基づく参考情報であり、申告内容を保証するものではありません。最終的な確認は税務署または税理士にご相談ください。';
+      // 연도별 청색공제 제도 안내 테이블 (값이 확정된 연도만 수치를 넣는다 — 2027년분은 개정 확인 중이라 수치 없음)
+      const SIDEBIZ_DEDUCTION_RULES = {
+        '2026': {
+          status: 'known',
+          tiers: [
+            { amount: 100000, label: '10万円', cond: '簡易な記録（単式簿記等）で申告する場合の最大控除額' },
+            { amount: 550000, label: '55万円', cond: '複式簿記で記録し、貸借対照表・損益計算書を添付して期限内に申告する場合の最大控除額' },
+            { amount: 650000, label: '65万円', cond: '55万円の要件に加え、e-Taxで申告するか、優良な電子帳簿保存を行う場合の最大控除額' }
+          ]
+        }
+      };
+
+      // 가사안분 비율 검증 (순수 함수): 미입력(''·null·undefined)은 허용, 숫자는 0~100만 허용
+      function sidebizValidateAllocRate(rate) {
+        if (rate === '' || rate === null || rate === undefined) return true;
+        const n = Number(rate);
+        if (!Number.isFinite(n)) return false;
+        return n >= 0 && n <= 100;
+      }
+
+      // 기록 1건의 업무분 금액 (순수 함수): 경비에 안분 비율이 있으면 금액×비율, 수입은 전액
+      function sidebizBusinessAmount(entry) {
+        const amt = Number(entry && entry.amount) || 0;
+        if (entry && entry.type === 'expense' && entry.allocRate !== null && entry.allocRate !== undefined && entry.allocRate !== '') {
+          const r = Number(entry.allocRate);
+          if (Number.isFinite(r)) return Math.round(amt * r / 100);
+        }
+        return amt;
+      }
+
+      // 매출과 실입금 분리 (순수 함수): 실입금 = 매출 − 수수료 − 원천징수
+      function sidebizSplitIncome(entry) {
+        const gross = Number(entry && entry.amount) || 0;
+        const fee = Number(entry && entry.fee) || 0;
+        const withholding = Number(entry && entry.withholding) || 0;
+        return { gross: gross, fee: fee, withholding: withholding, net: gross - fee - withholding };
+      }
+
+      // 연도별 집계 (순수 함수): 사업용(scope=business)만 합계. 판정성 필드는 만들지 않는다.
+      function computeSideBizSummary(entries, year) {
+        const y = String(year);
+        const list = (entries || []).filter(e => String(e.date || '').slice(0, 4) === y);
+        const sum = {
+          year: y, count: list.length,
+          incomeTotal: 0, expenseTotal: 0, profit: 0,
+          feeTotal: 0, withholdingTotal: 0,
+          purchaseTotal: 0, assetTotal: 0,
+          unclassifiedCount: 0, unclassifiedIncome: 0, unclassifiedExpense: 0,
+          personalIncome: 0, personalExpense: 0,
+          monthly: [], categoryTotals: {}
+        };
+        const monthMap = new Map();
+        list.forEach(e => {
+          const scope = e.scope || 'unclassified';
+          const bizAmt = sidebizBusinessAmount(e);
+          if (scope === 'unclassified') {
+            sum.unclassifiedCount += 1;
+            if (e.type === 'income') sum.unclassifiedIncome += Number(e.amount) || 0;
+            else sum.unclassifiedExpense += bizAmt;
+            return;
+          }
+          if (scope === 'personal') {
+            if (e.type === 'income') sum.personalIncome += Number(e.amount) || 0;
+            else sum.personalExpense += bizAmt;
+            return;
+          }
+          // scope === 'business'
+          const mk = String(e.date || '').slice(0, 7);
+          if (!monthMap.has(mk)) monthMap.set(mk, { month: mk, income: 0, expense: 0, profit: 0 });
+          const mrow = monthMap.get(mk);
+          if (e.type === 'income') {
+            const sp = sidebizSplitIncome(e);
+            sum.incomeTotal += sp.gross;
+            sum.feeTotal += sp.fee;
+            sum.withholdingTotal += sp.withholding;
+            mrow.income += sp.gross;
+            if (sp.fee > 0) {
+              sum.categoryTotals['支払手数料'] = (sum.categoryTotals['支払手数料'] || 0) + sp.fee;
+              mrow.expense += sp.fee;
+            }
+          } else {
+            if (SIDEBIZ_ASSET_CATS.includes(e.category)) {
+              if (e.category === '仕入') sum.purchaseTotal += bizAmt; else sum.assetTotal += bizAmt;
+              return;
+            }
+            sum.categoryTotals[e.category] = (sum.categoryTotals[e.category] || 0) + bizAmt;
+            mrow.expense += bizAmt;
+          }
+        });
+        sum.expenseTotal = Object.values(sum.categoryTotals).reduce((a, b) => a + b, 0);
+        sum.profit = sum.incomeTotal - sum.expenseTotal;
+        sum.monthly = [...monthMap.values()].sort((a, b) => a.month.localeCompare(b.month));
+        sum.monthly.forEach(m => { m.profit = m.income - m.expense; });
+        return sum;
+      }
+
+      // 청색공제 제도 안내 (순수 함수): 확정된 연도만 수치, 그 외 연도는 수치 없이 확인 중 안내
+      function sidebizDeductionGuide(year) {
+        const rule = SIDEBIZ_DEDUCTION_RULES[String(year)];
+        if (rule && rule.status === 'known') {
+          return { year: String(year), status: 'known', tiers: rule.tiers, note: '제도 안내이며, 본인에게 적용되는지는 요건 충족 여부에 따라 다릅니다. 이 앱은 적용 판정을 하지 않습니다.' };
+        }
+        return { year: String(year), status: 'pending', tiers: [], note: String(year) + '년분 제도는 개정 확인 중입니다. 공제 수치는 확정 후 이 화면에 반영됩니다.' };
+      }
+
+      // 연도별 CSV 행 (순수 함수): 말미에 면책 문구를 붙인다
+      function sidebizEntriesToCsv(entries, year) {
+        const y = String(year);
+        const rows = [['발생일', '결제일', '구분', '카테고리', '금액(JPY)', '수수료(JPY)', '원천징수(JPY)', '실입금(JPY)', '사업/개인', '안분비율(%)', '안분근거', '업무분금액(JPY)', '메모']];
+        const list = (entries || []).filter(e => String(e.date || '').slice(0, 4) === y)
+          .slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+        list.forEach(e => {
+          const sp = e.type === 'income' ? sidebizSplitIncome(e) : { fee: 0, withholding: 0, net: '' };
+          rows.push([
+            e.date || '', e.payDate || '', e.type === 'income' ? '수입' : '지출', e.category || '',
+            Number(e.amount) || 0, sp.fee || 0, sp.withholding || 0, sp.net,
+            e.scope === 'business' ? '사업용' : (e.scope === 'personal' ? '개인용' : '미분류'),
+            (e.allocRate === null || e.allocRate === undefined || e.allocRate === '') ? '' : e.allocRate,
+            e.allocBasis || '', sidebizBusinessAmount(e), e.memo || ''
+          ]);
+        });
+        rows.push([]);
+        rows.push(['※ ' + SIDEBIZ_DISCLAIMER]);
+        return rows;
+      }
+
+      let sidebizChartInstance = null;
+      let sidebizUiYear = todayStr().slice(0, 4);
+
+      function sidebizYearOptions() {
+        const years = new Set([todayStr().slice(0, 4), sidebizUiYear]);
+        (state.sidebizEntries || []).forEach(e => {
+          const y = String(e.date || '').slice(0, 4);
+          if (/^\d{4}$/.test(y)) years.add(y);
+        });
+        return [...years].sort().reverse();
+      }
+
+      function renderSideBiz() {
+        document.querySelectorAll('.sbDisclaimerText').forEach(el => { el.textContent = SIDEBIZ_DISCLAIMER; });
+        const yearSel = document.getElementById('sbYear');
+        const years = sidebizYearOptions();
+        if (!years.includes(sidebizUiYear)) sidebizUiYear = years[0];
+        yearSel.innerHTML = years.map(y => '<option value="' + y + '"' + (y === sidebizUiYear ? ' selected' : '') + '>' + y + '년</option>').join('');
+        const sum = computeSideBizSummary(state.sidebizEntries || [], sidebizUiYear);
+
+        document.getElementById('sbKpiIncome').textContent = '¥' + sum.incomeTotal.toLocaleString();
+        document.getElementById('sbKpiFee').textContent = '수수료 분리 ¥' + sum.feeTotal.toLocaleString() + ' · 원천징수 ¥' + sum.withholdingTotal.toLocaleString();
+        document.getElementById('sbKpiExpense').textContent = '¥' + sum.expenseTotal.toLocaleString();
+        document.getElementById('sbKpiProfit').textContent = '¥' + sum.profit.toLocaleString();
+        document.getElementById('sbKpiUnclassified').textContent = sum.unclassifiedCount + '건';
+
+        // 월별 표
+        const mBody = document.getElementById('sbMonthlyBody');
+        if (!sum.monthly.length) {
+          mBody.innerHTML = '<tr><td colspan="4" class="py-3 text-xs text-slate-400">이 연도의 사업용 기록이 없습니다.</td></tr>';
+        } else {
+          mBody.innerHTML = sum.monthly.map(m =>
+            '<tr class="border-b border-slate-50 text-xs">' +
+            '<td class="py-2 pr-3 font-medium text-slate-700">' + escapeHtml(m.month) + '</td>' +
+            '<td class="py-2 pr-3">¥' + m.income.toLocaleString() + '</td>' +
+            '<td class="py-2 pr-3">¥' + m.expense.toLocaleString() + '</td>' +
+            '<td class="py-2 font-semibold ' + (m.profit < 0 ? 'text-rose-600' : 'text-slate-900') + '">¥' + m.profit.toLocaleString() + '</td></tr>'
+          ).join('') +
+          '<tr class="text-xs font-bold text-slate-900"><td class="py-2 pr-3">합계</td><td class="py-2 pr-3">¥' + sum.incomeTotal.toLocaleString() + '</td><td class="py-2 pr-3">¥' + sum.expenseTotal.toLocaleString() + '</td><td class="py-2">¥' + sum.profit.toLocaleString() + '</td></tr>';
+        }
+
+        // 카테고리 차트 + 목록
+        const catEntries = Object.entries(sum.categoryTotals).sort((a, b) => b[1] - a[1]);
+        const catListEl = document.getElementById('sbCatList');
+        catListEl.innerHTML = catEntries.length
+          ? catEntries.map(([c, v]) => '<p class="flex items-center justify-between gap-2"><span class="truncate">' + escapeHtml(c) + '</span><span class="font-semibold text-slate-800">¥' + v.toLocaleString() + '</span></p>').join('')
+          : '<p class="text-slate-400">사업용 경비 기록이 없습니다.</p>';
+        document.getElementById('sbAssetInfo').textContent =
+          '별도 구분 — 仕入 ¥' + sum.purchaseTotal.toLocaleString() + ' · 固定資産 ¥' + sum.assetTotal.toLocaleString() +
+          ' (매입은 매출원가, 고정자산은 감가상각으로 다루어지므로 경비 합계에 넣지 않았습니다)' +
+          (sum.personalIncome + sum.personalExpense > 0 ? ' · 개인용 기록 수입 ¥' + sum.personalIncome.toLocaleString() + ' · 지출 ¥' + sum.personalExpense.toLocaleString() + ' (집계 제외)' : '');
+        const sbCtx = document.getElementById('sbChart').getContext('2d');
+        if (sidebizChartInstance) sidebizChartInstance.destroy();
+        sidebizChartInstance = new Chart(sbCtx, {
+          type: 'doughnut',
+          data: {
+            labels: catEntries.map(([c]) => c),
+            datasets: [{ data: catEntries.map(([, v]) => v), backgroundColor: ['#0891B2', '#0EA5E9', '#10B981', '#F59E0B', '#8B5CF6', '#F43F5E', '#64748B', '#84CC16', '#EC4899', '#14B8A6', '#F97316', '#6366F1', '#A855F7', '#22C55E', '#EAB308', '#06B6D4', '#94A3B8', '#78716C', '#DC2626', '#2563EB', '#9333EA', '#CA8A04', '#0D9488', '#DB2777', '#475569'], borderWidth: 0 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+
+        // 확정신고 준비
+        document.getElementById('sbPrepIncome').textContent = '¥' + sum.incomeTotal.toLocaleString();
+        document.getElementById('sbPrepExpense').textContent = '¥' + sum.expenseTotal.toLocaleString();
+        document.getElementById('sbPrepProfit').textContent = '¥' + sum.profit.toLocaleString();
+        const settings = state.sidebizSettings || {};
+        const typeSel = document.getElementById('sbIncomeType');
+        if (document.activeElement !== typeSel) typeSel.value = settings.incomeType || '';
+        const invSel = document.getElementById('sbInvoice');
+        if (document.activeElement !== invSel) invSel.value = settings.invoiceRegistered || '';
+
+        const guide = sidebizDeductionGuide(sidebizUiYear);
+        const dedBox = document.getElementById('sbDeductionBox');
+        if (settings.incomeType === 'misc' || settings.incomeType === 'other') {
+          dedBox.innerHTML = '<p>선택한 소득 구분에서는 青色申告 특별공제 안내를 표시하지 않습니다. (청색공제는 사업소득 등에 대한 제도입니다)</p>';
+        } else if (guide.status === 'known') {
+          dedBox.innerHTML = guide.tiers.map(t =>
+            '<p><strong class="text-slate-800">' + escapeHtml(t.label) + '</strong> — ' + escapeHtml(t.cond) + '</p>'
+          ).join('') + '<p class="text-slate-400">' + escapeHtml(guide.note) + '</p>' +
+          '<p class="text-slate-400">이 앱은 복식부기·전자장부 보존에 대응한다고 표방하지 않습니다. 기록 방식이 요건을 충족하는지는 본인이 확인해 주세요.</p>';
+        } else {
+          dedBox.innerHTML = '<p>' + escapeHtml(guide.note) + '</p>';
+        }
+
+        const prevYear = String(Number(sidebizUiYear) - 2);
+        document.getElementById('sbConsumptionBox').textContent =
+          sidebizUiYear + '년 사업용 수입 합계는 ¥' + sum.incomeTotal.toLocaleString() + '입니다. 소비세는 기준기간 (' +
+          sidebizUiYear + '년의 경우 원칙적으로 ' + prevYear + '년)의 과세매출이 1,000만엔을 초과하는지가 하나의 기준이 됩니다. ' +
+          '이 앱은 면세·과세 여부를 확정하지 않으며, 매출 규모가 커지면 세무서·세무사에게 확인해 주세요.';
+
+        // 기록 목록 (선택 연도, 발생일 내림차순)
+        const listEl = document.getElementById('sbList');
+        const items = (state.sidebizEntries || []).filter(e => String(e.date || '').slice(0, 4) === sidebizUiYear)
+          .slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+        if (!items.length) {
+          listEl.innerHTML = '<p class="text-xs text-slate-400">이 연도의 기록이 없습니다.</p>';
+        } else {
+          listEl.innerHTML = '';
+          items.forEach(e => {
+            const bizAmt = sidebizBusinessAmount(e);
+            const sp = e.type === 'income' ? sidebizSplitIncome(e) : null;
+            const scopeLabel = e.scope === 'business' ? '사업용' : (e.scope === 'personal' ? '개인용' : '미분류');
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 text-xs';
+            row.innerHTML =
+              '<div class="min-w-0">' +
+                '<p class="font-semibold text-slate-900 truncate">' + escapeHtml(e.memo || e.category || '') + '</p>' +
+                '<p class="text-slate-500">' + escapeHtml(e.date || '') + (e.payDate ? ' · 결제 ' + escapeHtml(e.payDate) : '') + ' · ' + (e.type === 'income' ? '수입' : '지출') + ' · ' + escapeHtml(e.category || '') + ' · ' + scopeLabel +
+                (sp && sp.fee > 0 ? ' · 수수료 −¥' + sp.fee.toLocaleString() : '') +
+                (sp && sp.withholding > 0 ? ' · 원천징수 −¥' + sp.withholding.toLocaleString() + ' → 실입금 ¥' + sp.net.toLocaleString() : '') +
+                (e.type === 'expense' && e.allocRate !== null && e.allocRate !== undefined && e.allocRate !== '' ? ' · 안분 ' + e.allocRate + '% → 업무분 ¥' + bizAmt.toLocaleString() + (e.allocBasis ? ' (' + escapeHtml(e.allocBasis) + ')' : '') : '') +
+                '</p>' +
+              '</div>' +
+              '<div class="flex items-center gap-2 shrink-0">' +
+                '<span class="font-bold ' + (e.type === 'income' ? 'text-cyan-700' : 'text-slate-900') + '">' + (e.type === 'income' ? '+' : '−') + '¥' + (Number(e.amount) || 0).toLocaleString() + '</span>' +
+                '<button data-edit-sb="' + e.id + '" type="button" class="text-slate-400 hover:text-cyan-700">수정</button>' +
+                '<button data-del-sb="' + e.id + '" type="button" class="text-slate-400 hover:text-rose-600">삭제</button>' +
+              '</div>';
+            listEl.appendChild(row);
+          });
+          listEl.querySelectorAll('[data-del-sb]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              markUserData();
+              state.sidebizEntries = state.sidebizEntries.filter(x => x.id !== btn.dataset.delSb);
+              saveState();
+              renderSideBiz();
+              showToast('기록을 삭제했습니다.');
+            });
+          });
+          listEl.querySelectorAll('[data-edit-sb]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const e = (state.sidebizEntries || []).find(x => x.id === btn.dataset.editSb);
+              if (!e) return;
+              document.getElementById('sbEditId').value = e.id;
+              document.getElementById('sbDate').value = e.date || '';
+              document.getElementById('sbPayDate').value = e.payDate || '';
+              document.getElementById('sbType').value = e.type || 'expense';
+              sbSyncTypeFields();
+              document.getElementById('sbAmount').value = e.amount || '';
+              document.getElementById('sbCategory').value = e.category || '';
+              document.getElementById('sbFee').value = e.fee || '';
+              document.getElementById('sbWithholding').value = e.withholding || '';
+              document.getElementById('sbScope').value = e.scope || 'unclassified';
+              document.getElementById('sbAllocRate').value = (e.allocRate === null || e.allocRate === undefined) ? '' : e.allocRate;
+              document.getElementById('sbAllocBasis').value = e.allocBasis || '';
+              document.getElementById('sbMemo').value = e.memo || '';
+              document.getElementById('sbFormTitle').textContent = '기록 수정';
+              document.getElementById('sbSubmitBtn').textContent = '수정 저장';
+              document.getElementById('sbCancelEdit').classList.remove('hidden');
+              document.getElementById('sbForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+          });
+        }
+      }
+
+      function sbSyncTypeFields() {
+        const type = document.getElementById('sbType').value;
+        const catSel = document.getElementById('sbCategory');
+        const current = catSel.value;
+        const cats = type === 'income' ? SIDEBIZ_INCOME_CATS : SIDEBIZ_EXPENSE_CATS;
+        catSel.innerHTML = cats.map(c => '<option value="' + c + '">' + c + '</option>').join('');
+        catSel.value = cats.includes(current) ? current : (type === 'income' ? '売上' : '消耗品費');
+        document.getElementById('sbFeeRow').classList.toggle('hidden', type !== 'income');
+      }
+
+      function sbResetForm() {
+        document.getElementById('sbEditId').value = '';
+        document.getElementById('sbForm').reset();
+        document.getElementById('sbDate').value = todayStr();
+        document.getElementById('sbType').value = 'expense';
+        sbSyncTypeFields();
+        document.getElementById('sbFormTitle').textContent = '기록 추가';
+        document.getElementById('sbSubmitBtn').textContent = '기록 저장';
+        document.getElementById('sbCancelEdit').classList.add('hidden');
+      }
+
+      document.getElementById('sbDate').value = todayStr();
+      document.getElementById('sbType').value = 'expense';
+      sbSyncTypeFields();
+      document.getElementById('sbType').addEventListener('change', sbSyncTypeFields);
+      document.getElementById('sbYear').addEventListener('change', e => {
+        sidebizUiYear = e.target.value;
+        renderSideBiz();
+      });
+      document.getElementById('sbIncomeType').addEventListener('change', e => {
+        if (!state.sidebizSettings) state.sidebizSettings = { incomeType: '', invoiceRegistered: '' };
+        state.sidebizSettings.incomeType = e.target.value;
+        saveState();
+        renderSideBiz();
+      });
+      document.getElementById('sbInvoice').addEventListener('change', e => {
+        if (!state.sidebizSettings) state.sidebizSettings = { incomeType: '', invoiceRegistered: '' };
+        state.sidebizSettings.invoiceRegistered = e.target.value;
+        saveState();
+        showToast('인보이스 등록 여부를 저장했습니다.');
+      });
+      document.getElementById('sbCancelEdit').addEventListener('click', sbResetForm);
+      document.getElementById('sbForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const type = document.getElementById('sbType').value;
+        const amount = parseInt(document.getElementById('sbAmount').value, 10) || 0;
+        if (amount <= 0) { showToast('금액을 입력해 주세요.'); return; }
+        const allocRaw = document.getElementById('sbAllocRate').value;
+        if (type === 'expense' && !sidebizValidateAllocRate(allocRaw)) {
+          showToast('가사안분 비율은 0~100 사이로 입력해 주세요.');
+          return;
+        }
+        const editId = document.getElementById('sbEditId').value;
+        const entry = {
+          id: editId || ('sb_' + Date.now()),
+          date: document.getElementById('sbDate').value,
+          payDate: document.getElementById('sbPayDate').value || '',
+          type: type,
+          amount: amount,
+          category: document.getElementById('sbCategory').value,
+          fee: type === 'income' ? (parseInt(document.getElementById('sbFee').value, 10) || 0) : 0,
+          withholding: type === 'income' ? (parseInt(document.getElementById('sbWithholding').value, 10) || 0) : 0,
+          scope: document.getElementById('sbScope').value,
+          allocRate: (type === 'expense' && allocRaw !== '') ? Number(allocRaw) : null,
+          allocBasis: type === 'expense' ? document.getElementById('sbAllocBasis').value.trim() : '',
+          memo: document.getElementById('sbMemo').value.trim()
+        };
+        if (!entry.date) { showToast('발생일을 입력해 주세요.'); return; }
+        markUserData();
+        if (!Array.isArray(state.sidebizEntries)) state.sidebizEntries = [];
+        if (editId) {
+          const idx = state.sidebizEntries.findIndex(x => x.id === editId);
+          if (idx >= 0) state.sidebizEntries[idx] = entry;
+        } else {
+          state.sidebizEntries.push(entry);
+        }
+        sidebizUiYear = entry.date.slice(0, 4);
+        saveState();
+        sbResetForm();
+        renderSideBiz();
+        showToast(editId ? '기록을 수정했습니다.' : '기록을 추가했습니다.');
+      });
+      document.getElementById('btnExportSideBiz').addEventListener('click', () => {
+        downloadCsv('sidebiz_jp_' + sidebizUiYear + '.csv', sidebizEntriesToCsv(state.sidebizEntries || [], sidebizUiYear));
+      });
+
       // 백업 파일 검증 (순수 함수 — F1): 객체이며 BOMU state의 알려진 키를 하나라도 포함해야 한다
       function validateBackupData(parsed) {
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return false;
-        const knownKeys = ['hamuLogs', 'marginSkus', 'passCards', 'passReviewLog', 'sellItems', 'taxRecords', 'selectedAllergens', 'activeApp', 'favApps'];
+        const knownKeys = ['hamuLogs', 'marginSkus', 'passCards', 'passReviewLog', 'sellItems', 'taxRecords', 'selectedAllergens', 'activeApp', 'favApps', 'sidebizEntries', 'sidebizSettings'];
         return knownKeys.some(k => Object.prototype.hasOwnProperty.call(parsed, k));
       }
 
