@@ -4396,7 +4396,8 @@
       const SIDEBIZ_ASSET_CATS = ['仕入', '固定資産'];
       const SIDEBIZ_EXPENSE_CATS = SIDEBIZ_EXPENSE_CATS_STD.concat(SIDEBIZ_EXPENSE_CATS_EXTRA, SIDEBIZ_ASSET_CATS);
       const SIDEBIZ_DISCLAIMER = '本アプリは記録・集計の補助ツールです。税務代理・税務相談を行うものではありません。本アプリでは所得区分の確定判定は行いません。表示される金額は入力内容に基づく参考情報であり、申告内容を保証するものではありません。最終的な確認は税務署または税理士にご相談ください。';
-      // 연도별 청색공제 제도 안내 테이블 (값이 확정된 연도만 수치를 넣는다 — 2027년분은 개정 확인 중이라 수치 없음)
+      // 연도별 청색공제 제도 안내 테이블 (Gemini 최종 검증 확정: 2026년분 10/55/65만, 2027년분 10/65/75만·55만 폐지)
+      // 제도 안내·최대액 표시만 — 적용 판정 로직 없음. 조건·예외 문구는 안내 문구에 그대로 반영한다.
       const SIDEBIZ_DEDUCTION_RULES = {
         '2026': {
           status: 'known',
@@ -4405,6 +4406,15 @@
             { amount: 550000, label: '55万円', cond: '複式簿記で記録し、貸借対照表・損益計算書を添付して期限内に申告する場合の最大控除額' },
             { amount: 650000, label: '65万円', cond: '55万円の要件に加え、e-Taxで申告するか、優良な電子帳簿保存を行う場合の最大控除額' }
           ]
+        },
+        '2027': {
+          status: 'known',
+          tiers: [
+            { amount: 100000, label: '10万円', cond: '複式簿記で記録し書面で申告する場合、または簡易な記録（単式簿記等）で申告する場合の最大控除額。簡易簿記の10万円は、前々年の総収入金額が1,000万円を超える場合は適用されません（業務的規模の不動産所得は例外として10万円の適用があります）。現金主義の特例を適用している場合は10万円のみとなります。' },
+            { amount: 650000, label: '65万円', cond: '複式簿記で記録し、貸借対照表・損益計算書を添付して期限内にe-Taxで申告する場合の最大控除額。現金主義の特例を適用している場合は適用されません。' },
+            { amount: 750000, label: '75万円', cond: '複式簿記で記録し、期限内にe-Taxで申告し、優良な電子帳簿保存を行うかデジタルシームレス保存を行い、届出書を期限内に提出した場合の最大控除額。現金主義の特例を適用している場合は適用されません。' }
+          ],
+          note: '2027年分（2028年3月に申告する所得）から適用される制度です。2026年分（2027年3月15日に申告する所得）には従来の制度が適用されます。55万円の区分は2027年分から廃止されました。制度 안내であり、本アプリは適用の判定を行いません。根拠：所得税法等の一部を改正する法律（令和8年法律第12号、2026年3月31日公布）。'
         }
       };
 
@@ -4496,9 +4506,14 @@
       function sidebizDeductionGuide(year) {
         const rule = SIDEBIZ_DEDUCTION_RULES[String(year)];
         if (rule && rule.status === 'known') {
-          return { year: String(year), status: 'known', tiers: rule.tiers, note: '제도 안내이며, 본인에게 적용되는지는 요건 충족 여부에 따라 다릅니다. 이 앱은 적용 판정을 하지 않습니다.' };
+          return { year: String(year), status: 'known', tiers: rule.tiers, note: rule.note || '제도 안내이며, 본인에게 적용되는지는 요건 충족 여부에 따라 다릅니다. 이 앱은 적용 판정을 하지 않습니다.' };
         }
         return { year: String(year), status: 'pending', tiers: [], note: String(year) + '년분 제도는 개정 확인 중입니다. 공제 수치는 확정 후 이 화면에 반영됩니다.' };
+      }
+
+      // 청색공제 안내 표시 여부 (순수 함수): 잡소득·대상외 선택 시 청색공제 안내 제외 (청색공제는 사업소득 등에 대한 제도)
+      function sidebizShowDeductionGuide(incomeType) {
+        return !(incomeType === 'misc' || incomeType === 'other');
       }
 
       // 연도별 CSV 행 (순수 함수): 말미에 면책 문구를 붙인다
@@ -4596,7 +4611,7 @@
 
         const guide = sidebizDeductionGuide(sidebizUiYear);
         const dedBox = document.getElementById('sbDeductionBox');
-        if (settings.incomeType === 'misc' || settings.incomeType === 'other') {
+        if (!sidebizShowDeductionGuide(settings.incomeType)) {
           dedBox.innerHTML = '<p>선택한 소득 구분에서는 青色申告 특별공제 안내를 표시하지 않습니다. (청색공제는 사업소득 등에 대한 제도입니다)</p>';
         } else if (guide.status === 'known') {
           dedBox.innerHTML = guide.tiers.map(t =>
