@@ -1320,6 +1320,17 @@
           </div>
         </div>
 
+        <!-- 커스텀 과목 (공란 과목) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-1">커스텀 과목 (공란 과목)</h3>
+          <p class="text-xs text-slate-500 leading-relaxed mb-3">青色申告決算書·収支内訳書의 인쇄 과목에 없는 경비는 본인이 정한 과목명으로 기록할 수 있습니다. 과목명은 20자 이내, 기존 과목과 중복되지 않아야 합니다.</p>
+          <div class="flex flex-wrap gap-2">
+            <input id="sbCustomCatInput" type="text" maxlength="20" placeholder="예: 車両費" class="flex-1 min-w-[160px] rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+            <button id="sbAddCustomCat" type="button" class="px-4 py-2 rounded-xl bg-cyan-600 text-white text-xs font-semibold hover:bg-cyan-700">과목 추가</button>
+          </div>
+          <div id="sbCustomCatList" class="mt-3 flex flex-wrap gap-2"></div>
+        </div>
+
         <!-- 월별 집계 -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5">
           <h3 class="text-sm font-bold text-slate-900 mb-3">월별 집계 (사업용 · 발생일 기준)</h3>
@@ -1383,8 +1394,28 @@
             <div id="sbDeductionBox" class="space-y-1.5 text-xs text-slate-600 leading-relaxed"></div>
           </div>
           <div>
-            <h4 class="text-xs font-bold text-slate-800 mb-1.5">소비세 — 참고 안내</h4>
+            <h4 class="text-xs font-bold text-slate-800 mb-1.5">消費税 — 参考 안내</h4>
             <p id="sbConsumptionBox" class="text-xs text-slate-600 leading-relaxed"></p>
+          </div>
+          <div>
+            <h4 class="text-xs font-bold text-slate-800 mb-1.5">양식별 과목 순서 (CSV·집계 출력)</h4>
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <select id="sbExportForm" class="rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                <option value="blue">青色申告決算書順</option>
+                <option value="white">収支内訳書順</option>
+              </select>
+              <p class="text-[11px] text-slate-400">같은 과목 구성이라도 양식마다 인쇄 순서가 다릅니다. 선택한 순서로 아래 목록과 CSV 과목별 합계를 출력합니다.</p>
+            </div>
+            <div id="sbFormOrderList" class="space-y-1 text-xs text-slate-600"></div>
+          </div>
+          <div id="sbMiscGuideWrap" class="hidden">
+            <h4 class="text-xs font-bold text-slate-800 mb-1.5">業務の雑所得 — 前々年収入の基準案内</h4>
+            <div id="sbMiscGuideBox" class="space-y-1.5 text-xs text-slate-600 leading-relaxed"></div>
+          </div>
+          <div>
+            <h4 class="text-xs font-bold text-slate-800 mb-1.5">インボイス特例 — 年ごとの案内</h4>
+            <div id="sbInvoiceGuideBox" class="space-y-1.5 text-xs text-slate-600 leading-relaxed"></div>
+            <div id="sbInvoiceChecklist" class="mt-2 space-y-2"></div>
           </div>
           <p class="sbDisclaimerText rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-[11px] text-slate-600 leading-relaxed"></p>
         </div>
@@ -1485,7 +1516,7 @@
           passmockResults: [],
           passmockWrong: [],
           sidebizEntries: [],
-          sidebizSettings: { incomeType: '', invoiceRegistered: '' }
+          sidebizSettings: { incomeType: '', invoiceRegistered: '', customExpenseCats: [], exportForm: 'blue', invoiceChecklist: {} }
         };
       }
 
@@ -4418,6 +4449,106 @@
         }
       };
 
+      // 양식별 과목 순서 (Gemini 최종 검증: 収支内訳書(一般用)는 구성 동일하나 배치 순서 다름 — 상단 주요 6과목 우선)
+      // 青色申告決算書(一般用) 인쇄 순서는 SIDEBIZ_EXPENSE_CATS_STD의 순서와 동일하다.
+      // 収支内訳書(一般用) 인쇄 순서는 給料賃金·外注工賃·減価償却費·貸倒金·地代家賃·利子割引料을 상단에 두고 나머지는 청색 순서와 같다.
+      const SIDEBIZ_FORM_ORDER_WHITE_FIRST6 = ['給料賃金', '外注工賃', '減価償却費', '貸倒金', '地代家賃', '利子割引料'];
+      // 인보이스 특례 연도별 안내 (Gemini 최종 검증 확정: 2026년분 2割, 2027·2028년분 개인사업자 한정 3割)
+      // 특례 적용 판정·자동 추천은 하지 않는다 — 연도별 안내와 적용 제외 사유 체크리스트만 제공한다.
+      const SIDEBIZ_INVOICE_RATES = {
+        '2026': { rate: '2割', pct: 20, text: '2026年分の特例は2割特例です。納付する消費税額は、課税標準額に対する消費税額の2割となります。' },
+        '2027': { rate: '3割', pct: 30, text: '2027年分の特例は3割特例です。個人事業者に限ります。納付する消費税額は、課税標準額に対する消費税額の3割となります。' },
+        '2028': { rate: '3割', pct: 30, text: '2028年分の特例は3割特例です。個人事業者に限ります。納付する消費税額は、課税標準額に対する消費税額の3割となります。' }
+      };
+      // 인보이스 특례 적용 제외 사유 체크리스트 (Gemini 최종 검증 Q5 보완 그대로 — 사용자 수동 체크용)
+      const SIDEBIZ_INVOICE_CHECKLIST = [
+        { id: 'registered', label: 'インボイス発行事業者として登録している', note: '登録が特例適用の前提です。', checkable: true },
+        { id: 'individual', label: '個人事業者である（法人ではない）', note: '3割特例は個人事業者に限ります。法人には適用されません。', checkable: true },
+        { id: 'basePeriod', label: '基準期間（前々年）の課税売上高が1,000万円以下である', note: '基準期間の課税売上高が1,000万円を超える場合は特例の対象外です。', checkable: true },
+        { id: 'noFiling', label: '事前の届出は不要です', note: '申告書への付記のみで適用されます。', checkable: false },
+        { id: 'simplified', label: '特例適用の翌課税期間から簡易課税へ切り替える場合', note: '選択届出書をその課税期間の初日の前日までに提出します。', checkable: false }
+      ];
+
+      // 설정 기본값 병합 (순수 함수): 구버전 저장 데이터에는 없는 키가 있어도 기본값으로 보완한다
+      function sidebizSettingsWithDefaults(settings) {
+        const s = settings || {};
+        return {
+          incomeType: s.incomeType || '',
+          invoiceRegistered: s.invoiceRegistered || '',
+          customExpenseCats: Array.isArray(s.customExpenseCats) ? s.customExpenseCats.slice() : [],
+          exportForm: (s.exportForm === 'white' || s.exportForm === 'blue') ? s.exportForm : 'blue',
+          invoiceChecklist: (s.invoiceChecklist && typeof s.invoiceChecklist === 'object') ? Object.assign({}, s.invoiceChecklist) : {}
+        };
+      }
+
+      // 경비 과목 목록 (순수 함수): 표준 18 + 추가 5 + 커스텀 (공란 과목) + 仕入·固定資産 (별도 구분)
+      function sidebizExpenseCats(settings) {
+        const custom = sidebizSettingsWithDefaults(settings).customExpenseCats;
+        return SIDEBIZ_EXPENSE_CATS_STD.concat(SIDEBIZ_EXPENSE_CATS_EXTRA, custom, SIDEBIZ_ASSET_CATS);
+      }
+
+      // 커스텀 과목 검증 (순수 함수): 1~20자, 기존 과목과 중복 금지
+      function sidebizValidateCustomCat(name, existingCats) {
+        const trimmed = String(name == null ? '' : name).trim();
+        if (!trimmed) return { ok: false, error: '과목명을 입력해 주세요.' };
+        if (trimmed.length > 20) return { ok: false, error: '과목명은 20자 이내로 입력해 주세요.' };
+        const all = existingCats || [];
+        if (all.indexOf(trimmed) >= 0) return { ok: false, error: '이미 있는 과목명입니다.' };
+        return { ok: true, error: '', name: trimmed };
+      }
+
+      // 커스텀 과목 추가 (순수 함수): 원본 배열을 바꾸지 않고 새 배열을 반환한다
+      function sidebizAddCustomCat(list, name) {
+        const existing = (list || []).slice();
+        const all = SIDEBIZ_EXPENSE_CATS_STD.concat(SIDEBIZ_EXPENSE_CATS_EXTRA, existing, SIDEBIZ_ASSET_CATS);
+        const v = sidebizValidateCustomCat(name, all);
+        if (!v.ok) return { ok: false, error: v.error, list: existing };
+        return { ok: true, error: '', list: existing.concat([v.name]) };
+      }
+
+      // 커스텀 과목 삭제 (순수 함수)
+      function sidebizRemoveCustomCat(list, name) {
+        return (list || []).filter(c => c !== name);
+      }
+
+      // 양식별 과목 출력 순서 (순수 함수): 청색 = 표준 18과목 인쇄 순서, 백색 = 상단 주요 6과목 우선 후 나머지 표준 순서. 추가·커스텀 과목은 양식 공통으로 표준 뒤에 둔다. 仕入·固定資産은 경비란 외 별도 항목이라 순서에 넣지 않는다.
+      function sidebizFormCategoryOrder(form, settings) {
+        const custom = sidebizSettingsWithDefaults(settings).customExpenseCats;
+        const tail = SIDEBIZ_EXPENSE_CATS_EXTRA.concat(custom);
+        if (form === 'white') {
+          const first = SIDEBIZ_FORM_ORDER_WHITE_FIRST6.slice();
+          const rest = SIDEBIZ_EXPENSE_CATS_STD.filter(c => first.indexOf(c) < 0);
+          return first.concat(rest, tail);
+        }
+        return SIDEBIZ_EXPENSE_CATS_STD.concat(tail);
+      }
+
+      // 업무 잡소득 전전년 수입 기준 안내 (순수 함수): 안내 문구만, 적용 여부 판정은 하지 않는다
+      // Gemini 최종 검증 Q4 보완: 전전년 업무 잡소득 수입 300만엔 초과 시 관계서류 5년 보존 의무, 1,000만엔 초과 시 収支内訳書 첨부 의무
+      function sidebizMiscIncomeGuide(incomeType, prevPrevIncome) {
+        if (incomeType !== 'misc') return null;
+        const amt = Number(prevPrevIncome) || 0;
+        return {
+          incomeType: 'misc', prevPrevIncome: amt,
+          keepDocs5y: amt > 3000000, attachStatement: amt > 10000000,
+          texts: [
+            '業務の雑所得について、前々年の業務に係る雑所得の収入金額が300万円を超える場合、関係書類を5年間保存する必要があります。',
+            '前々年の業務に係る雑所得の収入金額が1,000万円を超える場合、収支内訳書の添付が必要です。',
+            '入力内容に基づく前々年の収入は ¥' + amt.toLocaleString() + ' です。',
+            'この案内は金額基準の一般情報であり、適用の有無を判定するものではありません。最終的な確認は税務署または税理士にご相談ください。'
+          ]
+        };
+      }
+
+      // 인보이스 특례 연도별 안내 (순수 함수): 연도별 특례 비율 안내 + 적용 제외 사유 체크리스트. 적용 판정·자동 추천 없음.
+      function sidebizInvoiceGuide(year) {
+        const r = SIDEBIZ_INVOICE_RATES[String(year)];
+        if (!r) {
+          return { year: String(year), status: 'pending', rate: '', pct: 0, text: String(year) + '年分の特例は確認中です。特例の内容が確定したらこの画面に反映されます。', exclusions: SIDEBIZ_INVOICE_CHECKLIST };
+        }
+        return { year: String(year), status: 'known', rate: r.rate, pct: r.pct, text: r.text, exclusions: SIDEBIZ_INVOICE_CHECKLIST };
+      }
+
       // 가사안분 비율 검증 (순수 함수): 미입력(''·null·undefined)은 허용, 숫자는 0~100만 허용
       function sidebizValidateAllocRate(rate) {
         if (rate === '' || rate === null || rate === undefined) return true;
@@ -4516,9 +4647,12 @@
         return !(incomeType === 'misc' || incomeType === 'other');
       }
 
-      // 연도별 CSV 행 (순수 함수): 말미에 면책 문구를 붙인다
-      function sidebizEntriesToCsv(entries, year) {
+      // 연도별 CSV 행 (순수 함수): 양식별 과목 순서로 경비 합계 블록을 추가하고 말미에 면책 문구를 붙인다
+      // form 미지정 시 기본값은 청색 (青色申告決算書順). 仕入·固定資産은 경비란 외 별도 항목이라 합계 블록 끝에 별도 행으로 둔다.
+      function sidebizEntriesToCsv(entries, year, form, settings) {
         const y = String(year);
+        const formKey = (form === 'white' || form === 'blue') ? form : 'blue';
+        const formLabel = formKey === 'white' ? '収支内訳書順' : '青色申告決算書順';
         const rows = [['발생일', '결제일', '구분', '카테고리', '금액(JPY)', '수수료(JPY)', '원천징수(JPY)', '실입금(JPY)', '사업/개인', '안분비율(%)', '안분근거', '업무분금액(JPY)', '메모']];
         const list = (entries || []).filter(e => String(e.date || '').slice(0, 4) === y)
           .slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
@@ -4532,6 +4666,16 @@
             e.allocBasis || '', sidebizBusinessAmount(e), e.memo || ''
           ]);
         });
+        const sum = computeSideBizSummary(entries, y);
+        const order = sidebizFormCategoryOrder(formKey, settings);
+        rows.push([]);
+        rows.push(['경비 과목별 합계 (양식 순서: ' + formLabel + ')']);
+        order.forEach(c => {
+          const v = sum.categoryTotals[c] || 0;
+          if (v > 0) rows.push([c, v]);
+        });
+        if (sum.purchaseTotal > 0) rows.push(['仕入 (별도)', sum.purchaseTotal]);
+        if (sum.assetTotal > 0) rows.push(['固定資産 (별도)', sum.assetTotal]);
         rows.push([]);
         rows.push(['※ ' + SIDEBIZ_DISCLAIMER]);
         return rows;
@@ -4628,6 +4772,86 @@
           sidebizUiYear + '년의 경우 원칙적으로 ' + prevYear + '년)의 과세매출이 1,000만엔을 초과하는지가 하나의 기준이 됩니다. ' +
           '이 앱은 면세·과세 여부를 확정하지 않으며, 매출 규모가 커지면 세무서·세무사에게 확인해 주세요.';
 
+        // 양식별 과목 순서 목록 (선택 양식 순서대로, 금액 포함)
+        const sbSet = sidebizSettingsWithDefaults(state.sidebizSettings);
+        const formOrder = sidebizFormCategoryOrder(sbSet.exportForm, sbSet);
+        const formListEl = document.getElementById('sbFormOrderList');
+        formListEl.innerHTML = formOrder.map(c => {
+          const v = sum.categoryTotals[c] || 0;
+          return '<p class="flex items-center justify-between gap-2"><span>' + escapeHtml(c) + '</span><span class="font-semibold text-slate-800">' + (v > 0 ? '¥' + v.toLocaleString() : '—') + '</span></p>';
+        }).join('');
+        const formSel = document.getElementById('sbExportForm');
+        if (document.activeElement !== formSel) formSel.value = sbSet.exportForm;
+
+        // 업무 잡소득 전전년 기준 안내 (잡소득 선택 시에만 표시 — 안내 문구만, 판정 없음)
+        const miscWrap = document.getElementById('sbMiscGuideWrap');
+        const miscBox = document.getElementById('sbMiscGuideBox');
+        const prevPrevYear = String(Number(sidebizUiYear) - 2);
+        const miscGuide = sidebizMiscIncomeGuide(sbSet.incomeType, computeSideBizSummary(state.sidebizEntries || [], prevPrevYear).incomeTotal);
+        if (miscGuide) {
+          miscWrap.classList.remove('hidden');
+          miscBox.innerHTML = miscGuide.texts.map(t => '<p>' + escapeHtml(t) + '</p>').join('') +
+            '<p class="text-slate-400">基準となるのは前々年（' + escapeHtml(prevPrevYear) + '年）の業務に係る雑所得の収入金額です。金額の大小だけで所得区分が決まるわけではありません。</p>';
+        } else {
+          miscWrap.classList.add('hidden');
+          miscBox.innerHTML = '';
+        }
+
+        // 인보이스 특례 연도별 안내 + 적용 제외 사유 체크리스트 (사용자 수동 체크)
+        const invGuide = sidebizInvoiceGuide(sidebizUiYear);
+        const invBox = document.getElementById('sbInvoiceGuideBox');
+        invBox.innerHTML = '<p>' + escapeHtml(invGuide.text) + '</p>' +
+          (invGuide.status === 'known'
+            ? '<p class="text-slate-400">この案内は年ごとの特例内容の一般情報です。本アプリは特例の適用を判定したり、おすすめしたりしません。</p>'
+            : '');
+        const invCheckEl = document.getElementById('sbInvoiceChecklist');
+        invCheckEl.innerHTML = '';
+        invGuide.exclusions.forEach(item => {
+          const row = document.createElement('label');
+          row.className = 'flex items-start gap-2 text-xs text-slate-600 leading-relaxed';
+          if (item.checkable) {
+            const checked = !!(sbSet.invoiceChecklist && sbSet.invoiceChecklist[item.id]);
+            row.innerHTML = '<input type="checkbox" data-inv-check="' + item.id + '"' + (checked ? ' checked' : '') + ' class="mt-0.5 accent-cyan-600" /><span><strong class="text-slate-800">' + escapeHtml(item.label) + '</strong><br /><span class="text-slate-400">' + escapeHtml(item.note) + '</span></span>';
+          } else {
+            row.innerHTML = '<span class="mt-0.5 text-cyan-600">※</span><span><strong class="text-slate-800">' + escapeHtml(item.label) + '</strong><br /><span class="text-slate-400">' + escapeHtml(item.note) + '</span></span>';
+          }
+          invCheckEl.appendChild(row);
+        });
+        invCheckEl.querySelectorAll('[data-inv-check]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const cur = sidebizSettingsWithDefaults(state.sidebizSettings);
+            cur.invoiceChecklist[cb.dataset.invCheck] = cb.checked;
+            state.sidebizSettings = cur;
+            saveState();
+          });
+        });
+
+        // 커스텀 과목 목록
+        const customListEl = document.getElementById('sbCustomCatList');
+        if (!sbSet.customExpenseCats.length) {
+          customListEl.innerHTML = '<p class="text-xs text-slate-400">추가한 커스텀 과목이 없습니다.</p>';
+        } else {
+          customListEl.innerHTML = '';
+          sbSet.customExpenseCats.forEach(c => {
+            const chip = document.createElement('span');
+            chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-50 border border-cyan-200 text-xs text-cyan-800';
+            chip.innerHTML = '<span>' + escapeHtml(c) + '</span><button data-del-custom="' + escapeHtml(c) + '" type="button" class="text-cyan-500 hover:text-rose-600 font-bold">×</button>';
+            customListEl.appendChild(chip);
+          });
+          customListEl.querySelectorAll('[data-del-custom]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              markUserData();
+              const cur = sidebizSettingsWithDefaults(state.sidebizSettings);
+              cur.customExpenseCats = sidebizRemoveCustomCat(cur.customExpenseCats, btn.dataset.delCustom);
+              state.sidebizSettings = cur;
+              saveState();
+              sbSyncTypeFields();
+              renderSideBiz();
+              showToast('커스텀 과목을 삭제했습니다.');
+            });
+          });
+        }
+
         // 기록 목록 (선택 연도, 발생일 내림차순)
         const listEl = document.getElementById('sbList');
         const items = (state.sidebizEntries || []).filter(e => String(e.date || '').slice(0, 4) === sidebizUiYear)
@@ -4697,7 +4921,7 @@
         const type = document.getElementById('sbType').value;
         const catSel = document.getElementById('sbCategory');
         const current = catSel.value;
-        const cats = type === 'income' ? SIDEBIZ_INCOME_CATS : SIDEBIZ_EXPENSE_CATS;
+        const cats = type === 'income' ? SIDEBIZ_INCOME_CATS : sidebizExpenseCats(state.sidebizSettings);
         catSel.innerHTML = cats.map(c => '<option value="' + c + '">' + c + '</option>').join('');
         catSel.value = cats.includes(current) ? current : (type === 'income' ? '売上' : '消耗品費');
         document.getElementById('sbFeeRow').classList.toggle('hidden', type !== 'income');
@@ -4733,6 +4957,27 @@
         state.sidebizSettings.invoiceRegistered = e.target.value;
         saveState();
         showToast('인보이스 등록 여부를 저장했습니다.');
+      });
+      document.getElementById('sbExportForm').addEventListener('change', e => {
+        const cur = sidebizSettingsWithDefaults(state.sidebizSettings);
+        cur.exportForm = e.target.value === 'white' ? 'white' : 'blue';
+        state.sidebizSettings = cur;
+        saveState();
+        renderSideBiz();
+      });
+      document.getElementById('sbAddCustomCat').addEventListener('click', () => {
+        const input = document.getElementById('sbCustomCatInput');
+        const cur = sidebizSettingsWithDefaults(state.sidebizSettings);
+        const res = sidebizAddCustomCat(cur.customExpenseCats, input.value);
+        if (!res.ok) { showToast(res.error); return; }
+        cur.customExpenseCats = res.list;
+        state.sidebizSettings = cur;
+        markUserData();
+        saveState();
+        input.value = '';
+        sbSyncTypeFields();
+        renderSideBiz();
+        showToast('커스텀 과목을 추가했습니다.');
       });
       document.getElementById('sbCancelEdit').addEventListener('click', sbResetForm);
       document.getElementById('sbForm').addEventListener('submit', e => {
@@ -4776,7 +5021,8 @@
         showToast(editId ? '기록을 수정했습니다.' : '기록을 추가했습니다.');
       });
       document.getElementById('btnExportSideBiz').addEventListener('click', () => {
-        downloadCsv('sidebiz_jp_' + sidebizUiYear + '.csv', sidebizEntriesToCsv(state.sidebizEntries || [], sidebizUiYear));
+        const form = sidebizSettingsWithDefaults(state.sidebizSettings).exportForm;
+        downloadCsv('sidebiz_jp_' + sidebizUiYear + '.csv', sidebizEntriesToCsv(state.sidebizEntries || [], sidebizUiYear, form, state.sidebizSettings));
       });
 
       // 백업 파일 검증 (순수 함수 — F1): 객체이며 BOMU state의 알려진 키를 하나라도 포함해야 한다
