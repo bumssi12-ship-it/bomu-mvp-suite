@@ -614,12 +614,16 @@
       <section id="view-taxsnap" class="app-view hidden space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">MVP 4 · 일본 절세·파이낸스</span>
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">MVP 4 · 일본 확정신고·파이낸스</span>
             <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">TaxSnap JP — 의료비 공제 · 확정신고 영수증 정리기</h2>
           </div>
-          <button id="btnExportTax" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i> 확정신고 CSV
-          </button>
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-medium text-slate-600" for="taxExportPayer">CSV 지불자</label>
+            <select id="taxExportPayer" class="rounded-xl border border-slate-200 px-2.5 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            <button id="btnExportTax" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> 확정신고 CSV
+            </button>
+          </div>
         </div>
 
         <!-- Medical Deduction Meter -->
@@ -627,20 +631,38 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <div>
               <h3 class="text-sm font-bold text-slate-900">일본 의료비 공제(医療費控除) 기준선 시뮬레이터</h3>
-              <p class="text-xs text-slate-500">연간 의료비 100,000엔 초과분부터 공제 대상(총소득 200만엔 이상 기준)</p>
+              <p class="text-xs text-slate-500">생계를 같이하는 배우자·친족의 의료비를, 실제로 부담한 신고자 기준으로 합산해 참고 계산합니다 (친족의 소득 요건 없음, 세대주 요건 없음)</p>
             </div>
             <p id="taxMedStatus" class="text-sm font-bold text-indigo-700">¥0 / ¥100,000</p>
+          </div>
+          <div class="flex flex-wrap items-end gap-3 mb-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="taxYear">과세연도 (지불일 기준)</label>
+              <select id="taxYear" class="rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="taxMode">적용 제도</label>
+              <select id="taxMode" class="rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="medical">의료비공제 (医療費控除)</option>
+                <option value="selfmed">셀프메디케이션 세제</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="taxPayerSel">계산 대상 신고자 (실제 지불자)</label>
+              <select id="taxPayerSel" class="rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            </div>
           </div>
           <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
             <div id="taxMedBar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
           </div>
           <p id="taxMedHint" class="text-xs text-slate-600 mt-2"></p>
+          <div id="taxFamilySummary" class="text-xs text-slate-700 mt-2 space-y-1"></div>
           <div class="flex flex-wrap items-end gap-3 mt-3 pt-3 border-t border-slate-100">
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1" for="taxIncome">연간 총소득금액 (만엔 · 임의 입력)</label>
+              <label class="block text-xs font-medium text-slate-600 mb-1" for="taxIncome">신고자 연간 총소득금액 (만엔 · 임의 입력)</label>
               <input id="taxIncome" type="number" min="0" step="10" placeholder="예: 350" class="w-40 rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
-            <p class="text-xs text-slate-500">총소득 200만엔 미만이면 의료비 공제 기준선이 소득의 5%로 낮아집니다.</p>
+            <p class="text-xs text-slate-500">기준액은 10만엔 또는 총소득금액 등의 5% 중 적은 금액입니다 (총소득 200만엔 미만이면 5% 쪽).</p>
           </div>
           <div class="flex flex-wrap items-end gap-3 mt-3">
             <div>
@@ -657,8 +679,10 @@
             <p id="taxSalaryResult" class="text-xs text-slate-500"></p>
           </div>
           <p id="taxDeductionInfo" class="text-xs font-semibold text-indigo-800 mt-2"></p>
-          <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 mt-3">
-            <p class="text-[11px] text-amber-900 leading-relaxed">医療費控除とセルフメディケーション税制について — 通常の医療費控除とセルフメディケーション税制は、同一年分について併用できません。確定申告書を提出する前に、適用要件および控除額をご確認のうえ、いずれか一方を選択してください。申告後に、更正の請求や修正申告によって選択を変更することはできません。本アプリは医療費の記録・集計および控除額の試算を支援するものであり、個別の税務判断や控除の適用を保証するものではありません。詳細は国税庁の案内をご確認ください。</p>
+          <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 mt-3 space-y-1.5">
+            <p class="text-[11px] text-amber-900 leading-relaxed">医療費控除とセルフメディケーション税制は、同一年分について同一の申告者が併用できません。確定申告書を提出する前に適用要件をご確認のうえ、いずれか一方を選択してください。申告後に更正の請求や修正申告で選択を変更することはできません。セルフメディケーション税制は2026年税制改正で延長され、2027年分から対象品目の一部が変更されます。対象品目は購入前にご確認ください。</p>
+            <p class="text-[11px] text-amber-900 leading-relaxed">医療費通知（マイナポータル）と本アプリの記録で、同じ医療費を二重に計上しないようご注意ください。</p>
+            <p class="text-[11px] text-amber-900 leading-relaxed">本アプリは医療費の記録・集計および参考計算を行うツールです。個別の税務判断、税務相談、税務代理を行うものではありません。申告の可否や適用要件については、国税庁または税理士にご確認ください。</p>
           </div>
         </div>
 
@@ -667,7 +691,7 @@
             <h3 class="text-sm font-bold text-slate-900">영수증 항목 등록</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="min-w-0">
-                <label class="block text-xs font-medium text-slate-600 mb-1" for="taxDate">결제일</label>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="taxDate">지불일 (과세연도 기준 · 카드는 이용일)</label>
                 <input id="taxDate" type="date" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
               <div class="min-w-0">
@@ -679,11 +703,42 @@
               <label class="block text-xs font-medium text-slate-600 mb-1" for="taxVendor">병원·약국·지출처명</label>
               <input id="taxVendor" type="text" placeholder="예: 調布皮膚科クリニック / 마츠모토키요시" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="min-w-0">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="taxPatient">환자 (진료받은 사람)</label>
+                <select id="taxPatient" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+              </div>
+              <div class="min-w-0">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="taxPayer">실제 지불자 (신고자)</label>
+                <select id="taxPayer" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+              </div>
+              <div class="min-w-0">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="taxHousehold">생계 동일 여부</label>
+                <select id="taxHousehold" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="unknown">미확인</option>
+                  <option value="same">생계 동일 확인함</option>
+                  <option value="separate">생계 별도</option>
+                </select>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500 -mt-1">배우자·친족의 의료비는 생계를 같이하는 경우 합산할 수 있습니다 (비동거여도 실질적으로 생계가 같으면 가능). 해당 여부는 본인이 확인해 선택하세요. 미확인 항목은 계산에서 제외하고 별도로 집계합니다.</p>
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1" for="taxReimb">보험 보전금 (JPY · 이 항목에 대한 보험금·급부금, 없으면 비움)</label>
               <input id="taxReimb" type="number" min="0" step="1" placeholder="0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              <p class="text-[11px] text-slate-500 mt-1">보전금은 그 항목(치료)의 금액 범위 안에서만 차감됩니다. 다른 항목의 의료비에서는 빼지 않습니다.</p>
+              <p class="text-[11px] text-slate-500 mt-1">보전금은 지급 목적이 같은 그룹(아래 그룹명) 안에서만 차감되며, 초과분은 다른 의료비에서 빼지 않습니다. 지불자와 보험금 수령자가 달라도 그 의료비의 보전 목적이면 차감 대상입니다.</p>
+              <p class="text-[11px] text-slate-500 mt-1">차감하는 급부 예: 高額療養費・出産育児一時金・입원 보험금 / 차감하지 않는 급부 예: 出産手当金・傷病手当金 (소득 보전 목적).</p>
             </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="min-w-0">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="taxReimbGroup">보전 그룹명 (선택 · 같은 치료/보험금이면 동일하게)</label>
+                <input id="taxReimbGroup" type="text" placeholder="예: 2026-03 입원" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <label class="flex items-center gap-2 text-xs text-slate-700 pt-5">
+                <input id="taxReimbEstimated" type="checkbox" class="rounded border-slate-300" />
+                보전금은 견적액 (미확정)
+              </label>
+            </div>
+            <p class="text-[11px] text-slate-500 -mt-1">보전금이 아직 확정되지 않았으면 견적액으로 표시해 두세요. 확정 후 실제 금액으로 정정해야 합니다.</p>
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1" for="taxCat">공제·경비 카테고리</label>
               <select id="taxCat" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -1448,7 +1503,7 @@
         <i data-lucide="scan-line" class="w-4 h-4"></i><span>성분</span>
       </button>
       <button data-app="taxsnap" type="button" class="mob-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500">
-        <i data-lucide="receipt" class="w-4 h-4"></i><span>절세</span>
+        <i data-lucide="receipt" class="w-4 h-4"></i><span>확정신고</span>
       </button>
       <button data-app="passloop" type="button" class="mob-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500">
         <i data-lucide="graduation-cap" class="w-4 h-4"></i><span>시험</span>
@@ -1492,15 +1547,19 @@
           selectedAllergens: ['egg', 'milk', 'peanut', 'pork'],
           allergenText: '原材料名：鶏肉（タイ産）、小麦粉、植物油脂、でん粉、食塩、砂糖、卵白粉、脱脂粉乳、しょうゆ（大豆・小麦を含む）、香辛料、ポークエキス／加工デンプン、調味料（アミノ酸等）',
           taxItems: [
-            { id: 't1', date: '2026-03-14', vendor: '調布皮膚科クリニック', amount: 18500, cat: '의료비' },
-            { id: 't2', date: '2026-06-22', vendor: '世田谷デンタルクリニック', amount: 42000, cat: '의료비' },
-            { id: 't3', date: '2026-09-10', vendor: 'ふるさとチョイス (홋카이도)', amount: 30000, cat: '고향납세' },
-            { id: 't4', date: '2026-10-18', vendor: 'Amazon.co.jp (개발 서적·장비)', amount: 14800, cat: '사업경비' },
-            { id: 't5', date: '2026-11-12', vendor: '京王線 통원 교통비', amount: 3400, cat: '통원교통비' }
+            { id: 't1', date: '2026-03-14', vendor: '調布皮膚科クリニック', amount: 18500, cat: '의료비', patient: 'self', payer: 'self', household: 'same' },
+            { id: 't2', date: '2026-06-22', vendor: '世田谷デンタルクリニック', amount: 42000, cat: '의료비', patient: 'self', payer: 'self', household: 'same' },
+            { id: 't3', date: '2026-09-10', vendor: 'ふるさとチョイス (홋카이도)', amount: 30000, cat: '고향납세', patient: 'self', payer: 'self', household: 'same' },
+            { id: 't4', date: '2026-10-18', vendor: 'Amazon.co.jp (개발 서적·장비)', amount: 14800, cat: '사업경비', patient: 'self', payer: 'self', household: 'same' },
+            { id: 't5', date: '2026-11-12', vendor: '京王線 통원 교통비', amount: 3400, cat: '통원교통비', patient: 'self', payer: 'self', household: 'same' }
           ],
           taxIncome: 0,
           taxIncomeMode: 'direct',
           taxSalary: 0,
+          taxYear: 0,
+          taxMode: 'medical',
+          taxPayerSel: 'self',
+          taxExportPayer: 'all',
           passDeck: 'jlpt',
           passExamDate: '2027-07-04',
           passReviewedToday: 0,
@@ -2895,15 +2954,110 @@
       // =========================================================
       // APP 4: TAXSNAP JP
       // =========================================================
-      // 의료비 공제 계산 (순수 함수 — 교차검증 확정 설계 2026-12-08)
-      // 보전금은 항목별로 max(0, 금액-보전금)으로 차감. 기준액 = min(⌊소득×5%⌋, 100,000), 공제액 상한 2,000,000.
-      // incomeYen이 null이면 소득 미입력으로 보고 기준액 100,000을 적용한다.
-      function computeMedicalDeduction(items, incomeYen) {
-        const net = items.filter(i => i.cat === '의료비' || i.cat === '통원교통비')
-          .reduce((a, i) => a + Math.max(0, (Number(i.amount) || 0) - (Number(i.reimb) || 0)), 0);
-        const threshold = (incomeYen === null || incomeYen === undefined) ? 100000 : Math.min(100000, Math.floor(incomeYen * 0.05));
-        const deduction = Math.min(2000000, Math.max(0, net - threshold));
-        return { net, threshold, deduction };
+      // 의료비 공제 가족 합산 (순수 함수 — 교차검증 확정 조건 2026-12-11)
+      // 환자(진료받은 사람)와 실제 지불자(신고자)를 구분하고, 계산은 실제 부담한 신고자 기준.
+      // 보전금은 지급 목적 그룹 안에서만 차감 (초과분은 다른 의료비에 사용 불가).
+      // 미확인(지불자 미확인·생계 동일 미판단) 항목은 자동 포함하지 않고 별도 집계한다.
+      // 적격 자동 확정·신고자 추천은 하지 않는다 — 기록·집계·기계적 산식·병렬 표시까지만.
+      const TAX_PEOPLE = [
+        { id: 'self', label: '본인' },
+        { id: 'spouse', label: '배우자' },
+        { id: 'child', label: '자녀' },
+        { id: 'parent', label: '부모' },
+        { id: 'family', label: '기타 가족' },
+        { id: 'unknown', label: '미확인' }
+      ];
+      const TAX_DISCLAIMER = '本アプリは医療費の記録・集計および参考計算を行うツールです。個別の税務判断、税務相談、税務代理を行うものではありません。申告の可否や適用要件については、国税庁または税理士にご確認ください。';
+      function taxPersonLabel(id) {
+        const p = TAX_PEOPLE.find(x => x.id === id);
+        return p ? p.label : '미확인';
+      }
+      function taxItemYear(item) {
+        return Number(String(item.date || '').slice(0, 4)) || 0;
+      }
+      // 기준액 = min(⌊총소득금액 등 × 5%⌋, 100,000). 소득 미입력(null)이면 100,000.
+      function medicalThreshold(incomeYen) {
+        if (incomeYen === null || incomeYen === undefined) return 100000;
+        return Math.min(100000, Math.floor(incomeYen * 0.05));
+      }
+      // 보전 그룹별 순액 배분: 그룹 순액 = max(0, 그룹 의료비 합계 − 그룹 보전금 합계), 항목 금액 비례 배분
+      function taxGroupNetById(items) {
+        const groups = {};
+        items.forEach(i => {
+          const g = i.reimbGroup ? 'g:' + i.reimbGroup : 'i:' + i.id;
+          (groups[g] = groups[g] || []).push(i);
+        });
+        const netById = {};
+        Object.values(groups).forEach(list => {
+          const amt = list.reduce((a, i) => a + (Number(i.amount) || 0), 0);
+          const reimb = list.reduce((a, i) => a + (Number(i.reimb) || 0), 0);
+          const net = Math.max(0, amt - reimb);
+          let assigned = 0;
+          list.forEach((i, idx) => {
+            if (idx === list.length - 1) netById[i.id] = net - assigned;
+            else {
+              const share = amt > 0 ? Math.round(net * (Number(i.amount) || 0) / amt) : 0;
+              netById[i.id] = share;
+              assigned += share;
+            }
+          });
+        });
+        return netById;
+      }
+      function taxItemConfirmed(i) {
+        if (!i.payer || i.payer === 'unknown') return false;
+        return i.patient === 'self' || i.household === 'same';
+      }
+      // 연도·신고자 기준 집계. 가족 합계와 신고자별 대상액을 분리해 병렬로 반환한다 (추천·판정 없음).
+      function computeTaxSnapSummary(items, year, incomeYen, payerSel) {
+        const med = items.filter(i => (i.cat === '의료비' || i.cat === '통원교통비') && taxItemYear(i) === year);
+        const netById = taxGroupNetById(med);
+        const perPayer = {};
+        let familyNet = 0, unconfirmedNet = 0, unconfirmedCount = 0, estimatedCount = 0;
+        med.forEach(i => {
+          const net = netById[i.id] || 0;
+          if (i.reimbEstimated && (Number(i.reimb) || 0) > 0) estimatedCount++;
+          if (taxItemConfirmed(i)) {
+            perPayer[i.payer] = (perPayer[i.payer] || 0) + net;
+            familyNet += net;
+          } else {
+            unconfirmedNet += net;
+            unconfirmedCount++;
+          }
+        });
+        const threshold = medicalThreshold(incomeYen);
+        const payerNet = perPayer[payerSel] || 0;
+        const deduction = Math.min(2000000, Math.max(0, payerNet - threshold));
+        return { familyNet, perPayer, unconfirmedNet, unconfirmedCount, estimatedCount, threshold, payerNet, deduction, netById };
+      }
+      // 동일 의료비 중복 등록 감지: 지불일·지출처·금액이 같은 기존 항목
+      function taxFindDuplicate(items, cand) {
+        return items.find(i => i.date === cand.date && i.vendor === cand.vendor && (Number(i.amount) || 0) === (Number(cand.amount) || 0)) || null;
+      }
+      // 셀프메디케이션 모드에서는 의료비 집계 CSV 내보내기를 차단한다 (집계폼은 의료비공제용)
+      function taxExportAllowed(mode) {
+        if (mode === 'selfmed') {
+          return { ok: false, reason: '셀프메디케이션 세제 선택 중에는 의료비 집계 CSV를 내보낼 수 없습니다. 집계폼은 의료비공제용이며, 두 제도는 같은 해에 병용할 수 없습니다.' };
+        }
+        return { ok: true, reason: '' };
+      }
+      // CSV 행 생성: 지불자 1인 선택 시 해당 부담분만 분리 출력. 말미에 이중 계상 주의 + 면책.
+      function buildTaxCsvRows(items, year, exportPayer) {
+        const rows = [['지불일', '환자', '지불자(신고자)', '지출처', '카테고리', '금액(JPY)', '보전금(JPY)', '보전금 구분', '보전 그룹', '순액(JPY)']];
+        const target = items.filter(i => taxItemYear(i) === year && (exportPayer === 'all' || (i.payer || 'unknown') === exportPayer));
+        const netById = taxGroupNetById(target.filter(i => i.cat === '의료비' || i.cat === '통원교통비'));
+        target.slice().sort((a, b) => String(a.date).localeCompare(String(b.date))).forEach(i => {
+          const isMed = i.cat === '의료비' || i.cat === '통원교통비';
+          rows.push([i.date, taxPersonLabel(i.patient), taxPersonLabel(i.payer), i.vendor, i.cat,
+            Number(i.amount) || 0, Number(i.reimb) || 0,
+            (Number(i.reimb) || 0) > 0 ? (i.reimbEstimated ? '견적' : '확정') : '',
+            i.reimbGroup || '',
+            isMed ? (netById[i.id] || 0) : Math.max(0, (Number(i.amount) || 0) - (Number(i.reimb) || 0))]);
+        });
+        rows.push([]);
+        rows.push(['주의: 医療費通知（マイナポータル）와 같은 의료비를 이중으로 계상하지 마세요.']);
+        rows.push([TAX_DISCLAIMER]);
+        return rows;
       }
 
       // 급여 연수입 → 총소득금액 등 환산 (2026년분 급여소득공제 속산 — 660만엔 미만 구간은 개산)
@@ -2918,43 +3072,81 @@
         return Math.max(0, Math.floor(s - ded));
       }
 
+      function taxFillPeopleSelect(el, value, includeAll) {
+        if (!el) return;
+        const opts = (includeAll ? [{ id: 'all', label: '전체' }] : []).concat(TAX_PEOPLE);
+        const html = opts.map(p => '<option value="' + p.id + '">' + p.label + '</option>').join('');
+        if (el.innerHTML !== html) el.innerHTML = html;
+        if (document.activeElement !== el) el.value = value;
+      }
+
       function renderTax() {
-        const items = [...state.taxItems].sort((a, b) => b.date.localeCompare(a.date));
+        const currentYear = Number(todayStr().slice(0, 4));
+        const year = Number(state.taxYear) || currentYear;
+        const mode = state.taxMode === 'selfmed' ? 'selfmed' : 'medical';
+        const payerSel = state.taxPayerSel || 'self';
+        const items = [...state.taxItems].filter(i => taxItemYear(i) === year).sort((a, b) => b.date.localeCompare(a.date));
         const totalSum = items.reduce((a, b) => a + (Number(b.amount) || 0), 0);
-        const mode = state.taxIncomeMode === 'salary' ? 'salary' : 'direct';
+        const incomeMode = state.taxIncomeMode === 'salary' ? 'salary' : 'direct';
         const salaryYen = (Number(state.taxSalary) || 0) * 10000;
-        const incomeYen = mode === 'salary' ? salaryToIncome2026(salaryYen) : ((Number(state.taxIncome) || 0) > 0 ? (Number(state.taxIncome) || 0) * 10000 : null);
-        const med = computeMedicalDeduction(items, incomeYen);
-        const medSum = med.net;
-        const threshold = med.threshold;
-        const medDeduction = med.deduction;
+        const incomeYen = incomeMode === 'salary' ? salaryToIncome2026(salaryYen) : ((Number(state.taxIncome) || 0) > 0 ? (Number(state.taxIncome) || 0) * 10000 : null);
+        const sum = computeTaxSnapSummary(state.taxItems, year, incomeYen, payerSel);
+        const medSum = sum.payerNet;
+        const threshold = sum.threshold;
+        const medDeduction = sum.deduction;
         const furusatoSum = items.filter(i => i.cat === '고향납세').reduce((a, b) => a + b.amount, 0);
         const furusatoDeduction = Math.max(0, furusatoSum - 2000);
-        const pct = Math.min(100, Math.round((medSum / threshold) * 100));
+        const pct = threshold > 0 ? Math.min(100, Math.round((medSum / threshold) * 100)) : 100;
+
+        // 연도·모드·신고자·CSV 지불자 셀렉트
+        const yearEl = document.getElementById('taxYear');
+        const years = [...new Set([currentYear, year].concat(state.taxItems.map(taxItemYear).filter(y => y > 0)))].sort((a, b) => b - a);
+        const yearHtml = years.map(y => '<option value="' + y + '">' + y + '년분</option>').join('');
+        if (yearEl.innerHTML !== yearHtml) yearEl.innerHTML = yearHtml;
+        if (document.activeElement !== yearEl) yearEl.value = String(year);
+        const modeEl2 = document.getElementById('taxMode');
+        if (document.activeElement !== modeEl2) modeEl2.value = mode;
+        taxFillPeopleSelect(document.getElementById('taxPayerSel'), payerSel, false);
+        taxFillPeopleSelect(document.getElementById('taxExportPayer'), state.taxExportPayer || 'all', true);
+        taxFillPeopleSelect(document.getElementById('taxPatient'), document.getElementById('taxPatient').value || 'self', false);
+        taxFillPeopleSelect(document.getElementById('taxPayer'), document.getElementById('taxPayer').value || 'self', false);
 
         document.getElementById('taxMedStatus').textContent = '¥' + medSum.toLocaleString() + ' / ¥' + threshold.toLocaleString() + ' (' + pct + '%)';
         document.getElementById('taxMedBar').style.width = pct + '%';
-        document.getElementById('taxTotalSum').textContent = '총 ¥' + totalSum.toLocaleString();
+        document.getElementById('taxTotalSum').textContent = year + '년 총 ¥' + totalSum.toLocaleString();
         const incEl = document.getElementById('taxIncome');
         if (document.activeElement !== incEl) incEl.value = state.taxIncome ? state.taxIncome : '';
-        incEl.disabled = mode === 'salary';
+        incEl.disabled = incomeMode === 'salary';
         const modeEl = document.getElementById('taxIncomeMode');
-        if (document.activeElement !== modeEl) modeEl.value = mode;
-        document.getElementById('taxSalaryWrap').classList.toggle('hidden', mode !== 'salary');
+        if (document.activeElement !== modeEl) modeEl.value = incomeMode;
+        document.getElementById('taxSalaryWrap').classList.toggle('hidden', incomeMode !== 'salary');
         const salEl = document.getElementById('taxSalary');
         if (document.activeElement !== salEl) salEl.value = state.taxSalary ? state.taxSalary : '';
-        document.getElementById('taxSalaryResult').textContent = mode === 'salary'
+        document.getElementById('taxSalaryResult').textContent = incomeMode === 'salary'
           ? '환산 총소득금액 등 ≈ ¥' + incomeYen.toLocaleString() + ' (개산 · 2026년분 급여소득공제 속산 기준 — 급여 외 소득이 있으면 직접 입력이 정확합니다)'
           : '';
 
         const hintEl = document.getElementById('taxMedHint');
-        if (medDeduction > 0) {
-          hintEl.textContent = '예상 의료비 공제액 ¥' + medDeduction.toLocaleString() + ' (기준선 ¥' + threshold.toLocaleString() + ' 초과분 · 항목별 보전금 차감 반영 · 공제액은 환급액과 다릅니다)';
+        if (mode === 'selfmed') {
+          hintEl.textContent = '셀프메디케이션 세제 선택 중입니다. 의료비공제와 같은 해에 병용할 수 없으며, 의료비 집계 CSV 내보내기는 차단됩니다. 대상 의약품 구입액에서 보전금과 12,000엔을 뺀 금액(상한 88,000엔)이 공제 참고액입니다.';
+        } else if (medDeduction > 0) {
+          hintEl.textContent = taxPersonLabel(payerSel) + ' 부담분 예상 의료비 공제액 ¥' + medDeduction.toLocaleString() + ' (기준액 ¥' + threshold.toLocaleString() + ' 초과분 · 보전 그룹 차감 반영 · 공제액은 환급액과 다릅니다)';
         } else {
-          hintEl.textContent = '의료비 공제 기준선(¥' + threshold.toLocaleString() + ')까지 순액 기준 ¥' + (threshold - medSum).toLocaleString() + ' 남았습니다. 통원 전철·버스비도 함께 기록하세요.';
+          hintEl.textContent = taxPersonLabel(payerSel) + ' 부담분은 의료비 공제 기준액(¥' + threshold.toLocaleString() + ')까지 순액 기준 ¥' + (threshold - medSum).toLocaleString() + ' 남았습니다. 통원 전철·버스비도 함께 기록하세요.';
         }
+        const perPayerText = TAX_PEOPLE.filter(p => p.id !== 'unknown' && sum.perPayer[p.id] !== undefined)
+          .map(p => p.label + ' ¥' + sum.perPayer[p.id].toLocaleString()).join(' · ');
+        document.getElementById('taxFamilySummary').innerHTML =
+          '<p>가족 합계 대상액 (확인 완료분): <strong>¥' + sum.familyNet.toLocaleString() + '</strong>' +
+          (perPayerText ? ' — 신고자별 부담분: ' + perPayerText : '') + '</p>' +
+          (sum.unconfirmedCount > 0
+            ? '<p class="text-amber-700">미확인 항목 ' + sum.unconfirmedCount + '건 (순액 ¥' + sum.unconfirmedNet.toLocaleString() + ')은 계산에서 제외했습니다. 아래 목록에서 지불자를 지정하고, 가족 항목은 생계 동일 여부를 확인하면 포함됩니다.</p>'
+            : '') +
+          (sum.estimatedCount > 0
+            ? '<p class="text-amber-700">보전금 견적액 항목 ' + sum.estimatedCount + '건이 포함되어 있습니다. 확정 후 실제 금액으로 정정하세요.</p>'
+            : '');
         document.getElementById('taxDeductionInfo').textContent =
-          '예상 공제액 — 의료비 ¥' + medDeduction.toLocaleString() + ' (상한 200만엔 적용 · 소득공제액이며 환급액이 아님)' +
+          '예상 공제액 — 의료비 (' + taxPersonLabel(payerSel) + ' 부담분) ¥' + medDeduction.toLocaleString() + ' (상한 200만엔 적용 · 소득공제액이며 환급액이 아님)' +
           ' · 고향납세 ¥' + furusatoDeduction.toLocaleString() + ' (자기부담 2,000엔 제외 · 공제 한도 내 기준, 실제 한도는 소득에 따라 다름)';
 
         const listEl = document.getElementById('taxList');
@@ -2962,12 +3154,18 @@
         items.forEach(item => {
           const row = document.createElement('div');
           row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 text-xs';
+          const payerOpts = TAX_PEOPLE.map(p => '<option value="' + p.id + '"' + ((item.payer || 'unknown') === p.id ? ' selected' : '') + '>' + p.label + '</option>').join('');
           row.innerHTML =
             '<div class="min-w-0">' +
               '<p class="font-semibold text-slate-900 truncate">' + escapeHtml(item.vendor) + '</p>' +
-              '<p class="text-slate-500">' + item.date + ' · ' + item.cat + (Number(item.reimb) > 0 ? ' · 보전금 −¥' + Number(item.reimb).toLocaleString() + ' → 순액 ¥' + Math.max(0, (Number(item.amount) || 0) - Number(item.reimb)).toLocaleString() : '') + '</p>' +
+              '<p class="text-slate-500">' + item.date + ' · ' + item.cat +
+                ' · 환자 ' + taxPersonLabel(item.patient) +
+                (item.patient && item.patient !== 'self' ? ' · 생계 ' + (item.household === 'same' ? '동일 확인' : item.household === 'separate' ? '별도' : '미확인') : '') +
+                (Number(item.reimb) > 0 ? ' · 보전금 −¥' + Number(item.reimb).toLocaleString() + (item.reimbEstimated ? ' (견적)' : '') + (item.reimbGroup ? ' · 그룹 ' + escapeHtml(item.reimbGroup) : '') : '') +
+              '</p>' +
             '</div>' +
             '<div class="flex items-center gap-2 shrink-0">' +
+              '<label class="text-[10px] text-slate-500">지불자 <select data-payer-tax="' + item.id + '" class="rounded-lg border border-slate-200 bg-white px-1.5 py-1 text-[11px]">' + payerOpts + '</select></label>' +
               '<span class="font-bold text-slate-900">¥' + item.amount.toLocaleString() + '</span>' +
               '<button data-del-tax="' + item.id + '" type="button" class="text-slate-400 hover:text-rose-600">삭제</button>' +
             '</div>';
@@ -2980,6 +3178,15 @@
             saveState();
             renderTax();
             showToast('영수증 항목을 삭제했습니다.');
+          });
+        });
+        listEl.querySelectorAll('[data-payer-tax]').forEach(sel => {
+          sel.addEventListener('change', () => {
+            markUserData();
+            const it = state.taxItems.find(x => x.id === sel.dataset.payerTax);
+            if (it) it.payer = sel.value;
+            saveState();
+            renderTax();
           });
         });
 
@@ -3004,27 +3211,64 @@
       document.getElementById('taxDate').value = todayStr();
       document.getElementById('taxForm').addEventListener('submit', e => {
         e.preventDefault();
-        markUserData();
-        state.taxItems.push({
+        const cand = {
           id: 't_' + Date.now(),
           date: document.getElementById('taxDate').value,
           vendor: document.getElementById('taxVendor').value.trim(),
           amount: parseInt(document.getElementById('taxAmount').value, 10) || 0,
           reimb: parseInt(document.getElementById('taxReimb').value, 10) || 0,
-          cat: document.getElementById('taxCat').value
-        });
+          cat: document.getElementById('taxCat').value,
+          patient: document.getElementById('taxPatient').value || 'unknown',
+          payer: document.getElementById('taxPayer').value || 'unknown',
+          household: document.getElementById('taxHousehold').value || 'unknown',
+          reimbGroup: document.getElementById('taxReimbGroup').value.trim(),
+          reimbEstimated: document.getElementById('taxReimbEstimated').checked
+        };
+        const dup = taxFindDuplicate(state.taxItems, cand);
+        if (dup && !window.confirm('같은 지불일·지출처·금액의 항목이 이미 있습니다 (' + dup.date + ' ' + dup.vendor + ' ¥' + dup.amount.toLocaleString() + '). 중복 등록이 아닌지 확인하세요. 그래도 추가할까요?')) {
+          return;
+        }
+        markUserData();
+        state.taxItems.push(cand);
         saveState();
         document.getElementById('taxVendor').value = '';
         document.getElementById('taxAmount').value = '';
         document.getElementById('taxReimb').value = '';
+        document.getElementById('taxReimbGroup').value = '';
+        document.getElementById('taxReimbEstimated').checked = false;
         renderTax();
         showToast('영수증을 추가했습니다.');
       });
 
       document.getElementById('btnExportTax').addEventListener('click', () => {
-        const rows = [['결제일', '지출처', '카테고리', '금액(JPY)', '보험 보전금(JPY)', '순액(JPY)']];
-        state.taxItems.forEach(t => rows.push([t.date, t.vendor, t.cat, t.amount, Number(t.reimb) || 0, Math.max(0, (Number(t.amount) || 0) - (Number(t.reimb) || 0))]));
-        downloadCsv('taxsnap_jp_' + todayStr().slice(0, 4) + '.csv', rows);
+        const allowed = taxExportAllowed(state.taxMode === 'selfmed' ? 'selfmed' : 'medical');
+        if (!allowed.ok) {
+          showToast(allowed.reason);
+          return;
+        }
+        const year = Number(state.taxYear) || Number(todayStr().slice(0, 4));
+        const exportPayer = state.taxExportPayer || 'all';
+        const rows = buildTaxCsvRows(state.taxItems, year, exportPayer);
+        downloadCsv('taxsnap_jp_' + year + (exportPayer === 'all' ? '' : '_' + exportPayer) + '.csv', rows);
+      });
+      document.getElementById('taxYear').addEventListener('change', e => {
+        state.taxYear = parseInt(e.target.value, 10) || 0;
+        saveState();
+        renderTax();
+      });
+      document.getElementById('taxMode').addEventListener('change', e => {
+        state.taxMode = e.target.value === 'selfmed' ? 'selfmed' : 'medical';
+        saveState();
+        renderTax();
+      });
+      document.getElementById('taxPayerSel').addEventListener('change', e => {
+        state.taxPayerSel = e.target.value;
+        saveState();
+        renderTax();
+      });
+      document.getElementById('taxExportPayer').addEventListener('change', e => {
+        state.taxExportPayer = e.target.value;
+        saveState();
       });
 
       const taxIncomeEl = document.getElementById('taxIncome');
