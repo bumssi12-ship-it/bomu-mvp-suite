@@ -552,7 +552,10 @@
             <h3 class="text-sm font-bold text-slate-900">1. 내 회피 성분 프로필 선택 (복수 선택)</h3>
             <span id="alSelectedCount" class="text-xs font-medium text-rose-600">0개 선택됨</span>
           </div>
-          <div id="alChipContainer" class="flex flex-wrap gap-2"></div>
+          <div id="alChipContainer" class="space-y-3"></div>
+          <p class="text-[11px] text-slate-500 mt-3">분류(의무/추장)는 식품표시기준의 표시 의무 구분이며, 건강 위험도의 순위가 아닙니다. 추장 품목도 알레르기 반응을 일으킬 수 있습니다.</p>
+          <p id="alCrossNote" class="hidden text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mt-2">카슈넛(カシューナッツ)과 피스타치오(ピスタチオ)는 교차반응성이 보고되어 있습니다. 한쪽만 선택한 경우에도 다른 쪽이 검출되면 주의로 표시합니다.</p>
+          <p class="text-[11px] text-slate-400 mt-2">알레르기 사전 v2.0 · 식품표시기준 2026-04-01 개정 기준 (특정원재료 9품목 + 특정원재료에 준하는 것 20품목 = 29품목)</p>
         </div>
 
         <!-- Scanner Input + Result -->
@@ -596,7 +599,11 @@
                 <p class="text-[11px] text-sky-600 mt-2">원재료 검출 결과와는 별개로, 제조 공정에서 혼입될 수 있다는 안내 문구입니다. 최종 판단은 패키지의 알레르기 표시를 확인하세요.</p>
               </div>
             </div>
-            <p class="text-xs text-slate-500 border-t border-slate-100 pt-3">주의: 보조 판별 도구이며 제조 라인 혼입(コンタミネーション) 여부는 반드시 제품 패키지의 주의 문구를 최종 확인하세요.</p>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1.5">
+              <p class="text-[11px] text-slate-600 leading-relaxed"><strong>경과조치 안내:</strong> 2026-04-01 개정으로 카슈넛이 표시 의무 품목이 되고 피스타치오가 추장 품목에 추가됐습니다. 2028-03-31까지 제조·가공·수입된 제품은 종전 표시가 허용되며, 그 이후에도 구라벨 재고가 유통될 수 있습니다. 날짜만으로 표시 유무를 판단하지 마세요.</p>
+              <p class="text-[11px] text-slate-600 leading-relaxed"><strong>표시가 생략될 수 있는 경우:</strong> 낱개·계량 판매, 음식점·배달 음식, 개별 소포장 제품 등은 알레르기 표시가 생략될 수 있습니다. 검출되지 않았다고 해서 포함되지 않았다는 보장은 없습니다.</p>
+              <p class="text-[11px] text-slate-600 leading-relaxed">주의: 보조 판별 도구이며 제조 라인 혼입(コンタミネーション) 여부는 반드시 제품 패키지의 주의 문구를 최종 확인하세요.</p>
+            </div>
           </div>
         </div>
       </section>
@@ -2418,23 +2425,63 @@
       // =========================================================
       // 사전 정밀화 (v3.13, 교차검증 확정 설계 2026-12-08): protect 구간은 제외 마스킹에서 보호되고,
       // 제외는 항목별로만 적용된다. 乳酸菌飲料·卵殻カルシウム은 미검출 방지를 위해 검출 유지가 확정된 케이스.
+      // 사전 v2.0 (v3.33, 교차검증 확정 2026-12-11): 식품표시기준 2026-04-01 개정 반영.
+      // 카슈넛 특정원재료(의무 9품목) 승격, 피스타치오 추장(20품목) 신규, 전체 29품목 + 기타 식이제한.
+      // cls = 법적 표시 분류 (mandatory/recommended/extra) — 건강 위험도와 무관하다.
+      // terms = 공식 표기·공식 대체 표기, synonyms = 앱 검색용 동의어 (구분해 관리).
+      const ALLERGEN_DICT_META = { version: '2.0', lawDate: '2026-04-01', mandatory: 9, recommended: 20, total: 29 };
       const ALLERGEN_DICT = [
-        { id: 'egg', label: '난류 (卵)', terms: ['卵', '玉子', '卵白', '卵黄', 'マヨネーズ', '卵殻カルシウム', '卵殻膜'], exclude: ['卵殻焼成カルシウム', '魚卵', 'たら卵', 'さけ卵', 'すけとうだら卵', 'ます卵'] },
-        { id: 'milk', label: '유제품 (乳)', terms: ['乳', '牛乳', 'チーズ', 'バター', 'クリーム', '脱脂粉乳', 'ホエイ', 'ミルク', '乳酸菌飲料', 'カゼイン'], protect: ['乳酸菌飲料', '乳製品乳酸菌飲料'], exclude: ['豆乳', '乳化剤', '乳化油脂', '乳酸菌', '乳酸', 'ココナッツミルク', 'ココナツミルク', 'アーモンドミルク', 'オーツミルク', 'オートミルク', 'ライスミルク', 'マカダミアミルク', 'マカダミアナッツミルク', 'ソイミルク', 'カシューナッツミルク', 'カシューミルク', 'ピスタチオミルク', 'ヘーゼルナッツミルク', 'くるみミルク', 'ヘンプミルク', 'ヤシ乳', 'ココアバター', 'カカオバター', 'シアバター', 'ピーナッツバター', '乳清焼成カルシウム'] },
-        { id: 'wheat', label: '밀 (小麦)', terms: ['小麦', '小麦粉', 'グルテン', 'パン粉'] },
-        { id: 'peanut', label: '땅콩 (落花生)', terms: ['落花生', 'ピーナッツ'] },
-        { id: 'buckwheat', label: '메밀 (そば)', terms: ['そば', '蕎麦', 'そば粉', '蕎麦粉'], exclude: ['焼きそば', '中華そば', '沖縄そば', '支那そば'] },
-        { id: 'shrimp', label: '새우 (えび)', terms: ['えび', 'エビ', '海老'], exclude: ['えび芋', 'えびすかぼちゃ'] },
-        { id: 'crab', label: '게 (かに)', terms: ['かに', 'カニ', '蟹'] },
-        { id: 'walnut', label: '호두 (くるみ)', terms: ['くるみ', 'クルミ', '胡桃'] },
-        { id: 'soy', label: '대두 (大豆)', terms: ['大豆', '豆乳', 'しょうゆ', '醤油', 'みそ', '豆腐', 'きな粉'] },
-        { id: 'pork', label: '돼지고기 (豚肉)', terms: ['豚肉', 'ポーク', 'ラード', 'ゼラチン', 'ハム', 'ベーコン'] },
-        { id: 'alcohol', label: '알코올 (酒精)', terms: ['酒精', 'アルコール', 'みりん', '清酒', '洋酒', 'ワイン'] }
+        { id: 'egg', cls: 'mandatory', label: '난류 (卵)', terms: ['卵', '玉子', '卵白', '卵黄', 'マヨネーズ', '卵殻カルシウム', '卵殻膜'], exclude: ['卵殻焼成カルシウム', '魚卵', 'たら卵', 'さけ卵', 'すけとうだら卵', 'ます卵'] },
+        { id: 'milk', cls: 'mandatory', label: '유제품 (乳)', terms: ['乳', '牛乳', 'チーズ', 'バター', 'クリーム', '脱脂粉乳', 'ホエイ', 'ミルク', '乳酸菌飲料', 'カゼイン'], protect: ['乳酸菌飲料', '乳製品乳酸菌飲料'], exclude: ['豆乳', '乳化剤', '乳化油脂', '乳酸菌', '乳酸', 'ココナッツミルク', 'ココナツミルク', 'アーモンドミルク', 'オーツミルク', 'オートミルク', 'ライスミルク', 'マカダミアミルク', 'マカダミアナッツミルク', 'ソイミルク', 'カシューナッツミルク', 'カシューミルク', 'ピスタチオミルク', 'ヘーゼルナッツミルク', 'くるみミルク', 'ヘンプミルク', 'ヤシ乳', 'ココアバター', 'カカオバター', 'シアバター', 'ピーナッツバター', '乳清焼成カルシウム'] },
+        { id: 'wheat', cls: 'mandatory', label: '밀 (小麦)', terms: ['小麦', '小麦粉', 'グルテン', 'パン粉'] },
+        { id: 'peanut', cls: 'mandatory', label: '땅콩 (落花生)', terms: ['落花生', 'ピーナッツ'] },
+        { id: 'buckwheat', cls: 'mandatory', label: '메밀 (そば)', terms: ['そば', '蕎麦', 'そば粉', '蕎麦粉'], exclude: ['焼きそば', '中華そば', '沖縄そば', '支那そば'] },
+        { id: 'shrimp', cls: 'mandatory', label: '새우 (えび)', terms: ['えび', 'エビ', '海老'], exclude: ['えび芋', 'えびすかぼちゃ'] },
+        { id: 'crab', cls: 'mandatory', label: '게 (かに)', terms: ['かに', 'カニ', '蟹'] },
+        { id: 'walnut', cls: 'mandatory', label: '호두 (くるみ)', terms: ['くるみ', 'クルミ', '胡桃'] },
+        { id: 'cashew', cls: 'mandatory', label: '카슈넛 (カシューナッツ)', terms: ['カシューナッツ'], synonyms: ['かしゅーなっつ', 'カシュナッツ', 'カシュー', 'カシューナッツペースト', 'カシューナッツ粉末', 'cashew nut', 'cashew nuts', 'cashews', 'cashew'] },
+        { id: 'almond', cls: 'recommended', label: '아몬드 (アーモンド)', terms: ['アーモンド'] },
+        { id: 'abalone', cls: 'recommended', label: '전복 (あわび)', terms: ['あわび', 'アワビ', '鮑'] },
+        { id: 'squid', cls: 'recommended', label: '오징어 (いか)', terms: ['いか', 'イカ', 'するめ', 'さきいか'], exclude: ['いかにも', 'いかん', 'いかなる'] },
+        { id: 'ikura', cls: 'recommended', label: '연어알 (いくら)', terms: ['いくら', 'イクラ'] },
+        { id: 'orange', cls: 'recommended', label: '오렌지 (オレンジ)', terms: ['オレンジ'] },
+        { id: 'kiwi', cls: 'recommended', label: '키위 (キウイフルーツ)', terms: ['キウイフルーツ', 'キウイ'] },
+        { id: 'beef', cls: 'recommended', label: '소고기 (牛肉)', terms: ['牛肉', 'ビーフ', '牛脂', '牛エキス'] },
+        { id: 'sesame', cls: 'recommended', label: '참깨 (ごま)', terms: ['ごま', 'ゴマ', '胡麻'] },
+        { id: 'salmon', cls: 'recommended', label: '연어 (さけ)', terms: ['さけ', 'サケ', '鮭', 'サーモン'], exclude: ['さける'] },
+        { id: 'mackerel', cls: 'recommended', label: '고등어 (さば)', terms: ['さば', 'サバ', '鯖'] },
+        { id: 'soy', cls: 'recommended', label: '대두 (大豆)', terms: ['大豆', '豆乳', 'しょうゆ', '醤油', 'みそ', '豆腐', 'きな粉'] },
+        { id: 'chicken', cls: 'recommended', label: '닭고기 (鶏肉)', terms: ['鶏肉', 'チキン', '鶏'], exclude: ['鶏卵'] },
+        { id: 'banana', cls: 'recommended', label: '바나나 (バナナ)', terms: ['バナナ'] },
+        { id: 'pork', cls: 'recommended', label: '돼지고기 (豚肉)', terms: ['豚肉', 'ポーク', 'ラード', 'ハム', 'ベーコン'] },
+        { id: 'matsutake', cls: 'recommended', label: '송이버섯 (まつたけ)', terms: ['まつたけ', 'マツタケ', '松茸'] },
+        { id: 'peach', cls: 'recommended', label: '복숭아 (もも)', terms: ['もも', 'モモ', '桃'], exclude: ['もも肉'] },
+        { id: 'yam', cls: 'recommended', label: '마 (やまいも)', terms: ['やまいも', '山芋', 'ながいも', '長芋', 'とろろ'], exclude: ['とろろ昆布'] },
+        { id: 'apple', cls: 'recommended', label: '사과 (りんご)', terms: ['りんご', 'リンゴ', '林檎', 'アップル'] },
+        { id: 'gelatin', cls: 'recommended', label: '젤라틴 (ゼラチン)', terms: ['ゼラチン'] },
+        { id: 'pistachio', cls: 'recommended', label: '피스타치오 (ピスタチオ)', terms: ['ピスタチオ', 'ピスタチオナッツ'], synonyms: ['ぴすたちお', 'ピスタシオ', 'ピスタチオペースト', 'ピスタチオパウダー', 'pistachios', 'pistachio'] },
+        { id: 'alcohol', cls: 'extra', label: '알코올 (酒精)', terms: ['酒精', 'アルコール', 'みりん', '清酒', '洋酒', 'ワイン'] }
       ];
 
       // 가능성 문맥 표지: 이 표지·시설 공유 표현이 검출어 근처에 있으면 「가능성 있음」으로 분류한다 (B1 3단계 판정)
       const ALLERGEN_POSSIBLE_MARKERS = ['可能性', 'おそれ', '恐れ'];
       const ALLERGEN_FACILITY_WORDS = ['設備', '工場', 'ライン'];
+      // 불사용 표기 표지: 검출어 바로 뒤에 오면 그 출현은 함유 표기가 아니다 (구간 단위 판단)
+      const ALLERGEN_NOT_USED_MARKERS = ['不使用', '不含有', '使用していません', '使用しておりません', '含んでいません', 'フリー'];
+      // 견과류 포괄 명칭: 개별 견과류로 확정하지 않고 확인 필요로 표시한다
+      const ALLERGEN_GENERIC_NUT_TERMS = ['ナッツ類', 'ミックスナッツ', '木の実', '種実類', 'ナッツ'];
+      const ALLERGEN_NUT_IDS = ['cashew', 'pistachio', 'walnut', 'almond', 'peanut'];
+      // 교차반응성 쌍: 한쪽만 선택해도 다른 쪽 검출 시 주의 안내
+      const ALLERGEN_CROSS_PAIRS = [['cashew', 'pistachio']];
+
+      // 표기 정규화: NFKC(전각·반각 통합) + 공백 제거 + 히라가나→가타카나 통합 + 영문 소문자화
+      // + OCR 유사문자 정규화 (力→カ, 口→ロ, 一/―/—→ー). 텍스트와 사전 표기 양쪽에 동일 적용한다.
+      function normalizeAllergenText(s) {
+        let t = (s || '').normalize('NFKC').replace(/\s+/g, '');
+        t = t.replace(/[ぁ-ん]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60));
+        t = t.replace(/力/g, 'カ').replace(/口/g, 'ロ').replace(/[一―—‐]/g, 'ー');
+        return t.toLowerCase();
+      }
 
       // 검출어의 모든 출현 위치를 찾는다
       function allergenOccurrences(text, term) {
@@ -2447,6 +2494,21 @@
           from = i + Math.max(1, term.length);
         }
         return out;
+      }
+
+      // 정규화된 검출어의 출현 위치. 영문 표기는 단어 경계를 요구한다 (cashew가 다른 단어 내부에서 매칭되지 않게).
+      function allergenTermOccurrences(text, normTerm) {
+        if (/^[a-z0-9]+$/.test(normTerm)) {
+          const out = [];
+          const re = new RegExp('(^|[^a-z0-9])(' + normTerm + ')(?![a-z0-9])', 'g');
+          let m;
+          while ((m = re.exec(text)) !== null) {
+            out.push({ idx: m.index + m[1].length, len: m[2].length });
+            if (re.lastIndex === m.index) re.lastIndex++;
+          }
+          return out;
+        }
+        return allergenOccurrences(text, normTerm).map(i => ({ idx: i, len: normTerm.length }));
       }
 
       // 각 출현이 가능성·시설 문맥 안에 있는지 판정한다.
@@ -2469,6 +2531,12 @@
         });
       }
 
+      // 출현 바로 뒤(3자 이내, 문장 종결 없음)에 불사용 표지가 있는지
+      function allergenNotUsedOccurrence(text, occ, markerIdx) {
+        const oEnd = occ.idx + occ.len;
+        return markerIdx.some(c => c.idx >= oEnd && c.idx - oEnd <= 3 && !text.slice(oEnd, c.idx).includes('。'));
+      }
+
       // 콘타미네이션 안내 문장 추출 (순수 함수): 제조 공정 주의 문구를 검출 결과와 분리해 표시하기 위한 것 (B2)
       const CONTAMINATION_KEYWORDS = ['製造工場', '共通の設備', '同じ設備', '製造ライン', 'コンタミ', '混入'];
       function extractContaminationNotes(rawText) {
@@ -2477,41 +2545,105 @@
         return norm.split('。').map(s => s.trim()).filter(s => s.length > 0 && CONTAMINATION_KEYWORDS.some(k => s.includes(k)));
       }
 
-      // 성분 텍스트 정규화 (OCR 대응: NFKC 통일 + 공백 제거) 후 항목별 보호→제외 마스킹→매칭
-      // 판정 3단계: 확정 검출 (hits) / 가능성 있음 (possible — 출현이 전부 가능성 문맥 안) / 검출 없음
+      // 항목 1개의 출현 분류: 확정 / 가능성 / 불사용 표기 (표시용 표기 목록과 출현 플래그)
+      function classifyAllergenDef(def, scanNorm) {
+        let scanText = scanNorm;
+        const protect = (def.protect || []).map(normalizeAllergenText);
+        protect.forEach((p, i) => { scanText = scanText.split(p).join('\u0001' + i + '\u0002'); });
+        (def.exclude || []).map(normalizeAllergenText).forEach(ex => { scanText = scanText.split(ex).join('＊'.repeat(ex.length)); });
+        protect.forEach((p, i) => { scanText = scanText.split('\u0001' + i + '\u0002').join(p); });
+        const contextIdx = [];
+        ALLERGEN_POSSIBLE_MARKERS.concat(ALLERGEN_FACILITY_WORDS).map(normalizeAllergenText).forEach(mk => {
+          allergenOccurrences(scanText, mk).forEach(i => contextIdx.push({ idx: i, len: mk.length }));
+        });
+        const notUsedIdx = [];
+        ALLERGEN_NOT_USED_MARKERS.map(normalizeAllergenText).forEach(mk => {
+          allergenOccurrences(scanText, mk).forEach(i => notUsedIdx.push({ idx: i, len: mk.length }));
+        });
+        const definiteTerms = [], possTerms = [], notUsedTerms = [];
+        let hasDefinite = false, hasPossible = false, hasNotUsed = false;
+        const seenNorm = new Set();
+        (def.terms || []).concat(def.synonyms || []).forEach(t => {
+          const nt = normalizeAllergenText(t);
+          if (!nt || seenNorm.has(nt)) return;
+          seenNorm.add(nt);
+          const occ = allergenTermOccurrences(scanText, nt);
+          if (!occ.length) return;
+          const ctx = allergenContextualOccurrences(scanText, occ, contextIdx);
+          let termDefinite = false, termPossible = false, termNotUsed = false;
+          occ.forEach((o, i) => {
+            if (allergenNotUsedOccurrence(scanText, o, notUsedIdx)) { termNotUsed = true; hasNotUsed = true; }
+            else if (ctx[i]) { termPossible = true; hasPossible = true; }
+            else { termDefinite = true; hasDefinite = true; }
+          });
+          if (termDefinite) definiteTerms.push(t);
+          else if (termPossible) possTerms.push(t);
+          else if (termNotUsed) notUsedTerms.push(t);
+        });
+        return { definiteTerms, possTerms, notUsedTerms, hasDefinite, hasPossible, hasNotUsed };
+      }
+
+      // 성분 텍스트 판정: 확정 검출 (hits) / 가능성 있음 (possible) / 확인 필요 (checkNeeded — 검출과 불사용 표기 상충)
+      // / 불사용 표기만 있음 (notUsed) / 견과류 포괄 명칭 (genericTerms) / 교차반응성 주의 (crossWarnings)
       function scanAllergens(rawText, selectedIds) {
         const norm = (rawText || '').normalize('NFKC').replace(/\s+/g, '');
-        const hits = [];
-        const possible = [];
-        const matchedTerms = [];
-        const possibleTerms = [];
+        const scanNorm = normalizeAllergenText(rawText);
+        const hits = [], possible = [], checkNeeded = [], notUsed = [];
+        const matchedTerms = [], possibleTerms = [], checkTerms = [];
         ALLERGEN_DICT.filter(a => selectedIds.includes(a.id)).forEach(def => {
-          let scanText = norm;
-          (def.protect || []).forEach((p, i) => { scanText = scanText.split(p).join('\u0001' + i + '\u0002'); });
-          (def.exclude || []).forEach(ex => { scanText = scanText.split(ex).join('＊'.repeat(ex.length)); });
-          (def.protect || []).forEach((p, i) => { scanText = scanText.split('\u0001' + i + '\u0002').join(p); });
-          const contextIdx = [];
-          ALLERGEN_POSSIBLE_MARKERS.concat(ALLERGEN_FACILITY_WORDS).forEach(mk => {
-            allergenOccurrences(scanText, mk).forEach(i => contextIdx.push({ idx: i, len: mk.length }));
-          });
-          const definiteTerms = [];
-          const possTerms = [];
-          def.terms.forEach(t => {
-            const occ = allergenOccurrences(scanText, t).map(i => ({ idx: i, len: t.length }));
-            if (!occ.length) return;
-            const ctx = allergenContextualOccurrences(scanText, occ, contextIdx);
-            if (ctx.every(Boolean)) possTerms.push(t);
-            else definiteTerms.push(t);
-          });
-          if (definiteTerms.length > 0) {
-            hits.push({ id: def.id, label: def.label, terms: definiteTerms });
-            definiteTerms.forEach(t => matchedTerms.push(t));
-          } else if (possTerms.length > 0) {
-            possible.push({ id: def.id, label: def.label, terms: possTerms });
-            possTerms.forEach(t => possibleTerms.push(t));
+          const c = classifyAllergenDef(def, scanNorm);
+          if (c.hasDefinite && c.hasNotUsed) {
+            checkNeeded.push({ id: def.id, label: def.label, terms: c.definiteTerms, notUsedTerms: c.notUsedTerms });
+            c.definiteTerms.forEach(t => checkTerms.push(t));
+          } else if (c.hasDefinite) {
+            hits.push({ id: def.id, label: def.label, terms: c.definiteTerms });
+            c.definiteTerms.forEach(t => matchedTerms.push(t));
+          } else if (c.hasPossible) {
+            possible.push({ id: def.id, label: def.label, terms: c.possTerms });
+            c.possTerms.forEach(t => possibleTerms.push(t));
+          } else if (c.hasNotUsed) {
+            notUsed.push({ id: def.id, label: def.label, terms: c.notUsedTerms });
           }
         });
-        return { norm, hits, possible, matchedTerms, possibleTerms };
+        // 견과류 포괄 명칭: 구체적 견과류 표기를 마스킹한 뒤 남은 포괄어만 찾는다 (ナッツ 단독을 개별 견과류로 확정하지 않음)
+        const genericTerms = [];
+        if (selectedIds.some(id => ALLERGEN_NUT_IDS.includes(id))) {
+          let masked = scanNorm;
+          const specific = [];
+          ALLERGEN_DICT.filter(a => ALLERGEN_NUT_IDS.includes(a.id)).forEach(def => {
+            (def.terms || []).concat(def.synonyms || []).forEach(t => specific.push(normalizeAllergenText(t)));
+          });
+          [...new Set(specific)].sort((a, b) => b.length - a.length).forEach(nt => {
+            if (nt) masked = masked.split(nt).join('＊'.repeat(nt.length));
+          });
+          ALLERGEN_GENERIC_NUT_TERMS.forEach(g => {
+            if (masked.includes(normalizeAllergenText(g))) genericTerms.push(g);
+          });
+        }
+        // 교차반응성: 한쪽만 선택한 경우 다른 쪽 검출을 주의로 알린다
+        const crossWarnings = [];
+        ALLERGEN_CROSS_PAIRS.forEach(pair => {
+          pair.forEach((id, i) => {
+            const otherId = pair[1 - i];
+            if (!selectedIds.includes(id) || selectedIds.includes(otherId)) return;
+            const otherDef = ALLERGEN_DICT.find(a => a.id === otherId);
+            const c = classifyAllergenDef(otherDef, scanNorm);
+            if (c.hasDefinite || c.hasPossible) {
+              crossWarnings.push({ selectedId: id, otherId, otherLabel: otherDef.label, level: c.hasDefinite ? 'definite' : 'possible', terms: c.definiteTerms.concat(c.possTerms) });
+            }
+          });
+        });
+        return { norm, hits, possible, checkNeeded, notUsed, genericTerms, crossWarnings, matchedTerms, possibleTerms, checkTerms };
+      }
+
+      // 하이라이트용 정규식 패턴: 가타카나↔히라가나 양쪽, 영문 대소문자 양쪽에 매칭되게 한다
+      function allergenHighlightPattern(term) {
+        return [...term.replace(/\s+/g, '')].map(ch => {
+          const code = ch.charCodeAt(0);
+          if (code >= 0x30A1 && code <= 0x30F6) return '[' + ch + String.fromCharCode(code - 0x60) + ']';
+          if (/[a-zA-Z]/.test(ch)) return '[' + ch.toLowerCase() + ch.toUpperCase() + ']';
+          return ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }).join('');
       }
 
       const SAMPLE_PRODUCTS = [
@@ -2526,25 +2658,46 @@
       }
 
       function renderAllergen() {
-        // Chips
+        // Chips (법적 분류별 그룹 — 분류는 표시 의무 구분이며 위험도 순위가 아니다)
         const chipWrap = document.getElementById('alChipContainer');
         chipWrap.innerHTML = '';
-        ALLERGEN_DICT.forEach(item => {
-          const active = state.selectedAllergens.includes(item.id);
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'px-3 py-1.5 rounded-full text-xs font-semibold border transition ' +
-            (active ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50');
-          btn.textContent = item.label;
-          btn.addEventListener('click', () => {
-            if (active) state.selectedAllergens = state.selectedAllergens.filter(x => x !== item.id);
-            else state.selectedAllergens.push(item.id);
-            saveState();
-            renderAllergen();
+        const groups = [
+          ['mandatory', '표시 의무 · 특정원재료 (9품목)'],
+          ['recommended', '표시 추장 · 특정원재료에 준하는 것 (20품목)'],
+          ['extra', '기타 식이제한']
+        ];
+        groups.forEach(([cls, title]) => {
+          const items = ALLERGEN_DICT.filter(a => a.cls === cls);
+          if (!items.length) return;
+          const head = document.createElement('p');
+          head.className = 'text-[11px] font-bold text-slate-500';
+          head.textContent = title;
+          chipWrap.appendChild(head);
+          const row = document.createElement('div');
+          row.className = 'flex flex-wrap gap-2';
+          items.forEach(item => {
+            const active = state.selectedAllergens.includes(item.id);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'px-3 py-1.5 rounded-full text-xs font-semibold border transition ' +
+              (active ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50');
+            btn.textContent = item.label;
+            btn.addEventListener('click', () => {
+              if (active) state.selectedAllergens = state.selectedAllergens.filter(x => x !== item.id);
+              else state.selectedAllergens.push(item.id);
+              saveState();
+              renderAllergen();
+            });
+            row.appendChild(btn);
           });
-          chipWrap.appendChild(btn);
+          chipWrap.appendChild(row);
         });
         document.getElementById('alSelectedCount').textContent = state.selectedAllergens.length + '개 선택됨';
+        const crossNote = document.getElementById('alCrossNote');
+        if (crossNote) {
+          const oneSide = ALLERGEN_CROSS_PAIRS.some(pair => pair.filter(id => state.selectedAllergens.includes(id)).length === 1);
+          crossNote.classList.toggle('hidden', !oneSide);
+        }
 
         // Presets
         const presetWrap = document.getElementById('alPresets');
@@ -2577,13 +2730,20 @@
         const scan = scanAllergens(text, state.selectedAllergens);
         const hits = scan.hits;
         const possible = scan.possible || [];
+        const checkNeeded = scan.checkNeeded || [];
+        const notUsed = scan.notUsed || [];
+        const genericTerms = scan.genericTerms || [];
+        const crossWarnings = scan.crossWarnings || [];
 
         let highlighted = escapeHtml(scan.norm || '분석할 일본어 원재료 텍스트를 입력하세요.');
-        const possSet = new Set(scan.possibleTerms || []);
-        const uniqueTerms = [...new Set([...scan.matchedTerms, ...(scan.possibleTerms || [])])].sort((a, b) => b.length - a.length);
+        const possSet = new Set([...(scan.possibleTerms || []), ...(scan.checkTerms || [])]);
+        const uniqueTerms = [...new Set([...scan.matchedTerms, ...(scan.possibleTerms || []), ...(scan.checkTerms || [])])].sort((a, b) => b.length - a.length);
         if (uniqueTerms.length > 0) {
-          const pattern = uniqueTerms.map(t => escapeHtml(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
-          highlighted = highlighted.replace(new RegExp(pattern, 'g'), m => '<mark class="' + (possSet.has(m) ? 'allergen-possible' : 'allergen-hit') + '">' + m + '</mark>');
+          const pattern = uniqueTerms.map(allergenHighlightPattern).join('|');
+          highlighted = highlighted.replace(new RegExp(pattern, 'gi'), m => {
+            const isPoss = [...possSet].some(t => normalizeAllergenText(t) === normalizeAllergenText(m));
+            return '<mark class="' + (isPoss ? 'allergen-possible' : 'allergen-hit') + '">' + m + '</mark>';
+          });
         }
         document.getElementById('alHighlightBox').innerHTML = highlighted;
 
@@ -2599,6 +2759,30 @@
             '<span class="text-amber-700">문맥 검출어: ' + h.terms.join(', ') + '</span>' +
           '</div>'
         ).join('');
+        const checkRows = checkNeeded.map(h =>
+          '<div class="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-amber-50/70 border border-amber-100">' +
+            '<span class="font-bold text-amber-800">' + h.label + ' <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px]">확인 필요</span></span>' +
+            '<span class="text-amber-700">검출어와 불사용 표기가 함께 있습니다. 패키지 표시를 직접 확인하세요.</span>' +
+          '</div>'
+        ).join('');
+        const genericRows = genericTerms.length > 0 ?
+          '<div class="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-amber-50/70 border border-amber-100">' +
+            '<span class="font-bold text-amber-800">견과류 포괄 명칭 <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px]">확인 필요</span></span>' +
+            '<span class="text-amber-700">「' + genericTerms.join('」「') + '」 표기 — 어떤 견과류인지 특정할 수 없습니다. 제조사에 확인하세요.</span>' +
+          '</div>' : '';
+        const crossRows = crossWarnings.map(w =>
+          '<div class="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-amber-50/70 border border-amber-100">' +
+            '<span class="font-bold text-amber-800">' + w.otherLabel + ' <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px]">교차반응성 주의</span></span>' +
+            '<span class="text-amber-700">선택하지 않은 항목이지만 교차반응성이 보고된 성분이 검출됐습니다 (' + w.terms.join(', ') + ').</span>' +
+          '</div>'
+        ).join('');
+        const notUsedRows = notUsed.map(h =>
+          '<div class="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">' +
+            '<span class="font-bold text-slate-700">' + h.label + ' <span class="ml-1 px-1.5 py-0.5 rounded bg-slate-400 text-white text-[10px]">불사용 표기</span></span>' +
+            '<span class="text-slate-600">「' + h.terms.join('」「') + '」 불사용 표기가 있습니다.</span>' +
+          '</div>'
+        ).join('');
+        const allRows = definiteRows + checkRows + genericRows + crossRows + possibleRows + notUsedRows;
 
         const card = document.getElementById('alVerdictCard');
         const list = document.getElementById('alMatchedList');
@@ -2609,16 +2793,21 @@
         } else if (hits.length > 0) {
           card.className = 'rounded-2xl p-4 border border-rose-300 bg-rose-50 text-rose-900';
           card.innerHTML = '<p class="text-base font-bold">섭취 주의 — 회피 성분 ' + hits.length + '종 확정 검출</p><p class="text-xs mt-1">설정한 알레르기/식이제한 성분이 원재료에 포함되어 있습니다.' +
-            (possible.length > 0 ? ' 추가로 ' + possible.length + '종이 「포함될 가능성」 문맥에서 발견됐습니다.' : '') + '</p>';
-          list.innerHTML = definiteRows + possibleRows;
+            (possible.length > 0 ? ' 추가로 ' + possible.length + '종이 「포함될 가능성」 문맥에서 발견됐습니다.' : '') +
+            (checkNeeded.length > 0 || genericTerms.length > 0 ? ' 확인이 필요한 표기도 있습니다.' : '') + '</p>';
+          list.innerHTML = allRows;
+        } else if (checkNeeded.length > 0 || genericTerms.length > 0 || crossWarnings.length > 0) {
+          card.className = 'rounded-2xl p-4 border border-amber-300 bg-amber-50 text-amber-900';
+          card.innerHTML = '<p class="text-base font-bold">확인 필요 — 단정할 수 없는 표기가 있습니다</p><p class="text-xs mt-1">확정 검출은 없지만, 상충 표기·포괄 명칭·교차반응성 성분 중 하나가 발견됐습니다. 패키지의 알레르기 표시를 직접 확인하거나 제조사에 문의하세요.</p>';
+          list.innerHTML = allRows;
         } else if (possible.length > 0) {
           card.className = 'rounded-2xl p-4 border border-amber-300 bg-amber-50 text-amber-900';
           card.innerHTML = '<p class="text-base font-bold">가능성 있음 — ' + possible.length + '종이 포함될 수 있습니다</p><p class="text-xs mt-1">확정 검출은 없지만, 「〜を含む可能性」 등 가능성 문맥에서 회피 성분이 언급됐습니다. 패키지의 알레르기 표시를 직접 확인하세요.</p>';
-          list.innerHTML = possibleRows;
+          list.innerHTML = allRows;
         } else {
           card.className = 'rounded-2xl p-4 border border-emerald-300 bg-emerald-50 text-emerald-900';
-          card.innerHTML = '<p class="text-base font-bold">검출 없음 — 선택한 회피 성분 미발견</p><p class="text-xs mt-1">선택한 ' + activeDefs.length + '개 항목 기준 위험 키워드가 발견되지 않았습니다.</p>';
-          list.innerHTML = '';
+          card.innerHTML = '<p class="text-base font-bold">검출 없음 — 해당 표기를 검출하지 못했습니다</p><p class="text-xs mt-1">선택한 ' + activeDefs.length + '개 항목에 해당하는 표기를 찾지 못했습니다 (該当する記載を検出できませんでした). 표시가 생략되는 식품이나 구라벨 제품에서는 검출되지 않을 수 있으며, 이 결과는 포함되지 않았다는 보장이 아닙니다.</p>';
+          list.innerHTML = allRows;
         }
 
         const contamBox = document.getElementById('alContaminationBox');
