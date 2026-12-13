@@ -1,7 +1,7 @@
 {
-  "name": "BOMU 5-in-1 Indie App Lab",
+  "name": "BOMU 8-in-1 Indie App Lab",
   "short_name": "BOMU Lab",
-  "description": "HamuCare, MarginCalc JP, SafeBite JP, TaxSnap JP, PassLoop 통합 PWA",
+  "description": "HamuCare, MarginCalc JP, SafeBite JP, TaxSnap JP, PassLoop, SellHelper JP, PassMock, SideBiz JP 통합 PWA",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#F8FAFC",
